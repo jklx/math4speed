@@ -1856,7 +1856,10 @@ footer{margin-top:1.5rem;text-align:center;color:#666}
 .division-grid .division-comma { position: absolute; right: 4px; top: 0; height: 100%; display: flex; align-items: center; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Comic Sans', 'Marker Felt', 'Segoe Print', 'Comic Neue', cursive, sans-serif; font-size: 28px; color: #336699; pointer-events: none; }
 .division-grid .division-comma--wrong { color: var(--bad); }
 .decimal-division-fraction { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 1rem 0; flex-wrap: wrap; }
-.decimal-division .schriftlich-grid-container { margin-top: 1rem; }
+.decimal-division > .question-centered { width: 100%; min-width: 0; }
+.decimal-division .schriftlich-grid-container { box-sizing: border-box; max-width: 100%; overflow-x: auto; margin-top: 1rem; }
+.decimal-division .division-layout { flex-direction: row; width: max-content; }
+.decimal-division .division-table { border-top: 0; border-left: 1px solid #cbd5e1; }
 .decimal-division-feedback { color: #1f2937; background: #f1f5f9; }
 .division-table {
   display: grid;
