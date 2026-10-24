@@ -1,18 +1,11 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 import { InlineSubmitButton, TickMark } from './components/AnswerControls'
+import DecimalInput from './components/DecimalInput'
 import { getDecimalDenominatorSteps } from './problems/decimalFractions'
-
-const PERIOD_MARKER = '\u2063'
 
 function getFractionParts(value) {
   const match = String(value).match(/^(\d*)\s*\/?\s*(\d*)$/)
   return match ? [match[1], match[2]] : ['', '']
-}
-
-function normalizePeriodicNotation(value) {
-  return String(value).replace(/\((\d+)\)/g, (_, period) => (
-    `${PERIOD_MARKER}${period}`
-  ))
 }
 
 function renderDecimalDisplay(display) {
@@ -124,62 +117,6 @@ function renderDirectSolution(problem) {
   </div>
 }
 
-function readDecimalEditorValue(editor) {
-  return Array.from(editor.childNodes).map(node => {
-    if (node.nodeType === Node.TEXT_NODE) return node.textContent || ''
-    const text = node.textContent || ''
-    return node.classList.contains('decimal-period-digit') ? `${PERIOD_MARKER}${text}` : text
-  }).join('')
-}
-
-function renderDecimalEditor(editor, rawValue) {
-  editor.replaceChildren()
-  const markerIndex = rawValue.indexOf(PERIOD_MARKER)
-  if (markerIndex < 0) {
-    editor.append(document.createTextNode(rawValue))
-    return
-  }
-  const base = rawValue.slice(0, markerIndex)
-  const period = rawValue.slice(markerIndex + 1)
-  editor.append(document.createTextNode(base))
-  const periodSpan = document.createElement('span')
-  periodSpan.className = 'decimal-period-digit'
-  periodSpan.textContent = period
-  editor.append(periodSpan)
-}
-
-function getEditorSelection(editor) {
-  const selection = window.getSelection()
-  if (!selection?.rangeCount || !editor.contains(selection.anchorNode)) return null
-  const range = selection.getRangeAt(0)
-  const startRange = range.cloneRange()
-  startRange.selectNodeContents(editor)
-  startRange.setEnd(range.startContainer, range.startOffset)
-  const endRange = range.cloneRange()
-  endRange.selectNodeContents(editor)
-  endRange.setEnd(range.endContainer, range.endOffset)
-  return { start: startRange.toString().length, end: endRange.toString().length }
-}
-
-function setEditorCaret(editor, offset) {
-  const walker = document.createTreeWalker(editor, NodeFilter.SHOW_TEXT)
-  let remaining = offset
-  let node = walker.nextNode()
-  while (node) {
-    if (remaining <= node.textContent.length) {
-      const range = document.createRange()
-      range.setStart(node, remaining)
-      range.collapse(true)
-      const selection = window.getSelection()
-      selection.removeAllRanges()
-      selection.addRange(range)
-      return
-    }
-    remaining -= node.textContent.length
-    node = walker.nextNode()
-  }
-}
-
 function FractionInput({ inputRef, value, onChange, onKeyDown, label, disabled }) {
   return <input ref={inputRef} className={`fraction-input${disabled ? ' fraction-input--disabled' : ''}`} value={value} onChange={onChange} onKeyDown={onKeyDown} inputMode="none" aria-label={label} disabled={disabled} />
 }
@@ -187,25 +124,10 @@ function FractionInput({ inputRef, value, onChange, onKeyDown, label, disabled }
 export default function Dezimalbrueche({ problem, value = '', onChange, onEnter, showTick = false, crossedOut = false, mistakeFeedback = null, readOnly = false, reductionSteps = [] }) {
   const decimalToFraction = problem.direction === 'decimal-to-fraction'
   const fractionRefs = useRef([])
-  const decimalRef = useRef(null)
-  const pendingCursorRef = useRef(null)
   const parts = useMemo(() => getFractionParts(value), [value])
 
-  useLayoutEffect(() => {
-    if (decimalToFraction || !decimalRef.current) return
-    const editor = decimalRef.current
-    if (readDecimalEditorValue(editor) === value) return
-    renderDecimalEditor(editor, value)
-    const cursor = pendingCursorRef.current
-    if (cursor != null && document.activeElement === editor) {
-      setEditorCaret(editor, Math.min(cursor, value.replaceAll(PERIOD_MARKER, '').length))
-    }
-    pendingCursorRef.current = null
-  }, [decimalToFraction, value])
-
   useEffect(() => {
-    const initialInput = decimalToFraction ? fractionRefs.current[0] : decimalRef.current
-    if (!readOnly) initialInput?.focus()
+    if (!readOnly && decimalToFraction) fractionRefs.current[0]?.focus()
   }, [reductionSteps.length])
 
   const updatePart = (index, nextValue) => {
@@ -233,43 +155,6 @@ export default function Dezimalbrueche({ problem, value = '', onChange, onEnter,
       else if (index > 0) fractionRefs.current[index - 1]?.focus()
     }
   }
-  const commitDecimalValue = (nextValue, cursor) => {
-    const normalized = normalizePeriodicNotation(nextValue)
-    pendingCursorRef.current = cursor
-    onChange?.(normalized)
-  }
-  const decimalKey = event => {
-    if (readOnly || mistakeFeedback) { event.preventDefault(); return }
-    if (event.key === 'Enter') { event.preventDefault(); onEnter?.(); return }
-    if (event.isTrusted) return
-    const selection = getEditorSelection(event.currentTarget)
-    if (!selection) return
-    const rawIndex = position => {
-      let visible = 0
-      for (let i = 0; i < value.length; i++) {
-        if (value[i] === PERIOD_MARKER) continue
-        if (visible === position) return i
-        visible++
-      }
-      return value.length
-    }
-    const start = rawIndex(selection.start)
-    const end = rawIndex(selection.end)
-    if (/^[0-9,().]$/.test(event.key)) {
-      event.preventDefault()
-      commitDecimalValue(value.slice(0, start) + event.key + value.slice(end), selection.start + 1)
-    }
-    if (event.key === 'Backspace') {
-      event.preventDefault()
-      const deleteFrom = start === end ? Math.max(0, start - 1) : start
-      commitDecimalValue(value.slice(0, deleteFrom) + value.slice(end), Math.max(0, selection.start - 1))
-    }
-  }
-  const handleDecimalInput = event => {
-    const selection = getEditorSelection(event.currentTarget)
-    commitDecimalValue(readDecimalEditorValue(event.currentTarget), selection?.start ?? value.length)
-  }
-
   const fraction = <span className="fraction"><span>{problem.numerator}</span><span>{problem.denominator}</span></span>
   return (
     <div className="question-centered">
@@ -290,7 +175,7 @@ export default function Dezimalbrueche({ problem, value = '', onChange, onEnter,
           </div>
         ) : (
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <div ref={decimalRef} className={`math-input fake-input answer-input decimal-rich-input${mistakeFeedback ? ' fake-input--disabled' : ''}`} contentEditable={!readOnly && !mistakeFeedback} inputMode="none" suppressContentEditableWarning onInput={handleDecimalInput} onKeyDown={decimalKey} role="textbox" aria-label="Dezimalbruch" />
+            <DecimalInput value={value} onChange={onChange} onEnter={onEnter} readOnly={readOnly} disabled={Boolean(mistakeFeedback)} />
             {!readOnly && !mistakeFeedback && <InlineSubmitButton onClick={() => onEnter?.()} />}
           </div>
         )}
