@@ -10,8 +10,11 @@ test('die vereinbarten Fehlergrenzen sind je Kategorie hinterlegt', () => {
   assert.equal(categories.negative.maxTrainingErrors, 3)
   assert.equal(categories['anteile-bruchteile'].maxTrainingErrors, 4)
 
-  for (const key of ['schriftlich-add', 'schriftlich-subtract', 'schriftlich-multiply', 'schriftlich-divide']) {
+  for (const key of ['schriftlich-add', 'schriftlich-subtract']) {
     assert.equal(categories[key].maxTrainingErrors, 3)
+  }
+  for (const key of ['schriftlich-multiply', 'schriftlich-divide']) {
+    assert.equal(categories[key].maxTrainingErrors, 2)
   }
 
   assert.ok(Object.values(categories).every(category => Number.isFinite(category.maxTrainingErrors)))

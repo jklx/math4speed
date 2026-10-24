@@ -634,7 +634,11 @@ app.get('/api/student/assignments', requireStudent, async (request, response, ne
          SELECT json_agg(json_build_object(
            'id', p.id, 'completedAt', p.completed_at,
            'durationSeconds', p.duration_seconds,
-           'correctCount', p.correct_count, 'wrongCount', p.wrong_count
+           'correctCount', p.correct_count, 'wrongCount', p.wrong_count,
+           'correctionUsed', EXISTS (
+             SELECT 1 FROM practice_answers pa WHERE pa.session_id = p.id
+               AND (pa.assisted OR pa.task->>'correctionUsed' = 'true')
+           )
          ) ORDER BY p.completed_at DESC, p.id DESC) AS attempts
          FROM practice_sessions p
          WHERE p.assignment_id = a.id AND p.student_id = $2 AND p.completed_at IS NOT NULL
@@ -1497,6 +1501,13 @@ app.get('/api/report/:roomId', requireUser, requireRole('teacher'), async (req, 
         text: s.text,
         unit: s.unit,
         variant: s.variant,
+        direction: s.direction,
+        numerator: s.numerator,
+        denominator: s.denominator,
+        decimalDisplay: s.decimalDisplay,
+        roundingPlaces: s.roundingPlaces,
+        elapsedSeconds: s.elapsedSeconds,
+        correctionUsed: s.correctionUsed,
         exampleEquation: s.exampleEquation,
         summandsDigits: s.summandsDigits,
         user: s.user,

@@ -13,12 +13,16 @@ export default function SchriftlicheDivision({
   initialState,
   review = false,
   checkMode = false,
-  showCorrect = false
+  showCorrect = false,
+  quotientDecimalIndex = null,
+  requiredQuotientDigits = correctDigits.length
 }) {
+  const dividendDisplay = String(dividend)
   const partialTruth = divisionSteps.map((step, index) => String(
     index < divisionSteps.length - 1 ? divisionSteps[index + 1].partial : step.remainder
   ).split(''))
   const [quotient, setQuotient] = useState(() => Array(correctDigits.length).fill(''))
+  const [decimalIndex, setDecimalIndex] = useState(initialState?.quotientDecimalIndex ?? null)
   const [products, setProducts] = useState(() => divisionSteps.map(step => Array(String(step.product).length).fill('')))
   const [partials, setPartials] = useState(() => partialTruth.map(row => Array(row.length).fill('')))
   const tableTruth = Array.from({ length: 10 }, (_, index) => String((index + 1) * Number(divisor)).split(''))
@@ -35,9 +39,10 @@ export default function SchriftlicheDivision({
       valid,
       divisionProducts: products,
       divisionPartials: partials,
-      divisionTableProducts: tableProducts
+      divisionTableProducts: tableProducts,
+      ...(quotientDecimalIndex != null ? { quotientDecimalIndex: decimalIndex } : {})
     })
-  }, [quotient, products, partials, tableProducts, onChange, review])
+  }, [quotient, products, partials, tableProducts, decimalIndex, quotientDecimalIndex, onChange, review])
 
   useLayoutEffect(() => {
     if (initialState) {
@@ -92,22 +97,33 @@ export default function SchriftlicheDivision({
       endIndex: divisionSteps[index + 1]?.endIndex ?? step.endIndex ?? String(dividend).length - 1
     }
   ])
-  const headerWidth = String(dividend).length + String(divisor).length + correctDigits.length + 2
+  const headerWidth = dividendDisplay.length + String(divisor).length + correctDigits.length + 2
   // One column at the left is reserved for the minus sign of the first step.
   const cols = Math.max(headerWidth + 1, ...rows.map(row => row.truth.length + (row.type === 'product' ? 1 : 0)))
   const dividendStart = cols - headerWidth
   let tab = 0
 
-  const input = (truth, user, setValue, index, blue = false, optional = false) => {
+  const input = (truth, user, setValue, index, blue = false, optional = false, label = null, quotientIndex = null) => {
     const tabIndex = ++tab
     const wrong = (review || checkMode) && !showCorrect && user !== '' && user !== String(truth)
-    const missing = (review || checkMode) && !showCorrect && user === '' && !optional
+    const missing = (review || checkMode) && !showCorrect && user === '' && !optional && quotientIndex != null
     return <div
       key={index}
       className={`digit-input${blue ? ' blue' : ''}${wrong ? ' wrong' : ''}${missing ? ' missing' : ''}`}
       tabIndex={tabIndex}
+      role="textbox"
+      aria-label={label || `Rechenziffer ${tabIndex}`}
+      aria-readonly={review}
       data-division-tab={tabIndex}
-      onKeyDown={event => keyDown(event, value => setValue(digit(value)))}
+      onKeyDown={event => {
+        if (quotientDecimalIndex != null && quotientIndex != null && [',', '.'].includes(event.key)) {
+          event.preventDefault()
+          if (!review) setDecimalIndex(quotientIndex + 1)
+        } else if (quotientDecimalIndex != null && quotientIndex != null && event.key === 'Backspace' && decimalIndex === quotientIndex + 1) {
+          event.preventDefault()
+          if (!review) setDecimalIndex(null)
+        } else keyDown(event, value => setValue(digit(value)))
+      }}
     >{showCorrect ? truth : user}</div>
   }
 
@@ -116,14 +132,18 @@ export default function SchriftlicheDivision({
     (_, index) => <div key={`${prefix}-${index}`} className="grid-cell" />
   )
   const renderHeader = () => {
+    const shownDecimalIndex = showCorrect ? quotientDecimalIndex : decimalIndex
+    const wrongComma = (review || checkMode) && !showCorrect && decimalIndex !== quotientDecimalIndex
     const filled = [
-      ...String(dividend).split('').map((value, index) => <div key={`a-${index}`} className="grid-cell digit">{value}</div>),
+      ...dividendDisplay.split('').map((value, index) => <div key={`a-${index}`} className="grid-cell digit">{value}</div>),
       <div key="colon" className="grid-cell plus">:</div>,
       ...String(divisor).split('').map((value, index) => <div key={`b-${index}`} className="grid-cell digit">{value}</div>),
       <div key="equals" className="grid-cell plus">=</div>,
-      ...correctDigits.map((value, index) => <div key={`q-${index}`} className="grid-cell">{
-        input(value, quotient[index] || '', inputValue => setQuotient(previous => previous.map((item, col) => col === index ? inputValue : item)), index, true)
-      }</div>)
+      ...correctDigits.map((value, index) => (
+        <div key={`q-${index}`} className={`grid-cell${quotientDecimalIndex != null && index === shownDecimalIndex - 1 ? ' division-comma-after' : ''}`}>{
+          input(value, quotient[index] || '', inputValue => setQuotient(previous => previous.map((item, col) => col === index ? inputValue : item)), index, true, index >= requiredQuotientDigits, `Ergebnisziffer ${index + 1}`, index)
+        }{quotientDecimalIndex != null && index === shownDecimalIndex - 1 && <span className={`division-comma${wrongComma ? ' division-comma--wrong' : ''}` }>,</span>}</div>
+      ))
     ]
     return <Fragment key="header">{emptyCells(cols - filled.length, 'header-empty')}{filled}</Fragment>
   }

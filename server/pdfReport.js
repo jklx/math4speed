@@ -1,6 +1,7 @@
 const PDFDocument = require('pdfkit');
 const { formatDecimal } = require('../src/utils/formatNumber');
 const { normalizePowers } = require('../src/utils/powers');
+const { getSingleTaskRating } = require('../src/utils/singleTaskRating.js');
 
 const CATEGORIES = require('../shared/categories.json');
 const COLORS = {
@@ -44,6 +45,10 @@ const operationSymbol = (operation) => ({ add: '+', subtract: '-', multiply: '*'
 function formatProblem(problem, includeUserAnswer = true) {
   let question;
   switch (problem.type) {
+    case 'dezimalbrueche':
+      question = `${problem.direction === 'decimal-to-fraction' ? text(problem.decimalDisplay) : `${problem.numerator}/${problem.denominator}`} ${problem.roundingPlaces ? '≈' : '='} ${text(problem.correct)}`;
+      if (problem.roundingPlaces) question += ` (auf ${problem.roundingPlaces === 2 ? 'Hundertstel' : 'Tausendstel'} gerundet)`;
+      break;
     case 'hauptnenner':
       question = `Hauptnenner von ${[problem.a, problem.b, ...(problem.c ? [problem.c] : [])].join(' und ')}: ${problem.correct}`;
       if (includeUserAnswer && problem.hauptnennerSnapshot && !problem.mental) {
@@ -131,6 +136,14 @@ function drawPlayerProgress(doc, x, y, width, solved) {
 }
 
 function drawPerformanceScale(doc, room, player) {
+  if (CATEGORIES[room.category]?.ratingMode === 'time') {
+    const rating = getSingleTaskRating({ answers: player.solved, correctCount: player.score?.time });
+    const elapsed = Number.isFinite(rating.elapsedSeconds) ? `${Math.floor(rating.elapsedSeconds / 60)}:${String(rating.elapsedSeconds % 60).padStart(2, '0')}` : '-';
+    doc.font('Helvetica-Bold').fontSize(11).fillColor(COLORS.ink).text(`${rating.stars} von 5 Sternen - Zeit: ${elapsed} Min.`);
+    if (rating.correctionUsed) doc.font('Helvetica').fontSize(9).text('Ein Stern Abzug fuer die einmalige Korrektur.');
+    doc.moveDown();
+    return;
+  }
   const range = CATEGORIES[room.category]?.performanceScore || [10, 30];
   const [min, max] = range;
   const score = player.score?.time || 0;

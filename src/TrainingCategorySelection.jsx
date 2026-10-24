@@ -49,7 +49,7 @@ export default function TrainingCategorySelection() {
                         config.isGroup ? (
                           <div key={config.key} className="category-btn category-card category-card-static" role="group" aria-label={config.label}>
                             <span className="category-card-title">{config.label}</span>
-                            <div className="category-subactions">
+                            <div className={`category-subactions${config.members.some(member => member.label.length > 1) ? ' category-subactions--text' : ''}`}>
                               {config.members.map((member) => (
                                 <button
                                   key={member.key}

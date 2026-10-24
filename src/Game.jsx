@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { formatDecimal, formatPercent } from './utils/formatNumber'
 import HauptnennerExamples from './components/HauptnennerExamples'
-import { createCountdown } from './utils/countdown'
+import { createCountdown, createStopwatch } from './utils/countdown'
 
 // Animated demo for Primfaktorisierung input explanation
 // Shows: type "2", press SPACE → token appears, type "2", SPACE, type "3", ENTER
@@ -171,10 +171,12 @@ import { generateProblems } from './problems/generators'
 import { validateDecimalFraction } from './problems/decimalFractions'
 import { validateSchriftlich, validatePrimfaktorisierung, validatePolynomial, validateAnteilFraction } from './problems/validate'
 import { getScoreComment } from './utils/performanceFeedback'
-import { getCategoryLabel, CATEGORIES, getDefaultSettings, getCategoryPerformanceScore, getCategoryDuration, getCategoryAttemptRating, getCategoryRatingThresholds, getCategoryTrainingErrorLimit } from './utils/categories'
+import { getCategoryLabel, CATEGORIES, getDefaultSettings, getCategoryPerformanceScore, getCategoryDuration, getCategoryAttemptRating, getCategoryRatingThresholds, getCategoryTrainingErrorLimit, isTimeRatedCategory } from './utils/categories'
 import { formatTrainingErrorPoints, getTrainingErrorWeight, isSchriftlichCorrectionAttempt } from './utils/trainingErrors'
 import Schriftlich from './Schriftlich'
 import SchriftlicheDivision from './SchriftlicheDivision'
+import DecimalDivision from './DecimalDivision'
+import { validateDecimalDivision } from './problems/decimalDivision'
 import Einmaleins from './Einmaleins'
 import Primfaktorisierung from './Primfaktorisierung'
 import PrimeFactorExamples from './components/PrimeFactorExamples'
@@ -218,6 +220,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
   const multiplayerSettings = roomState?.settings || (persistentSession ? { ...persistentSession.settings, category: persistentSession.category, durationSeconds: persistentSession.durationSeconds } : {});
   const multiplayerCategory = multiplayerSettings.category || 'einmaleins';
   const activeCategory = isSinglePlayer ? category : multiplayerCategory;
+  const isTimeTrial = isTimeRatedCategory(activeCategory)
   const activeCategoryLabel = getCategoryLabel(activeCategory);
   
   const [searchParams, setSearchParams] = useSearchParams();
@@ -273,6 +276,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
   const [schriftlichCheckMode, setSchriftlichCheckMode] = useState(false)
   const [selectedAnswerId, setSelectedAnswerId] = useState(null)
   const [finished, setFinished] = useState(false)
+  const [taskElapsed, setTaskElapsed] = useState(0)
   const [submissionStatus, setSubmissionStatus] = useState('idle')
   const [submissionError, setSubmissionError] = useState(null)
   const submissionBusy = useRef(false)
@@ -340,6 +344,11 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
 
   const renderCategoryDescription = (cat) => {
     const mins = CATEGORIES[cat]?.durationMinutes ?? 5
+    if (isTimeRatedCategory(cat)) return <>
+      <p>{cat === 'dezimaldivision' ? 'Wandle einen Bruch durch schriftliche Division in eine Dezimalzahl um.' : cat === 'schriftlich-multiply' ? 'Löse eine schriftliche Multiplikation.' : 'Löse eine schriftliche Division.'} Pro Durchgang gibt es eine Aufgabe ohne Zeitlimit.</p>
+      <p>Bis 3:00 Minuten erhältst du 5 Sterne, bis 3:40 Minuten 4, bis 4:20 Minuten 3, bis 5:00 Minuten 2 und danach 1 Stern.</p>
+      <p>Du darfst eine falsche Lösung einmal korrigieren. Dafür wird ein Stern abgezogen. Die Zeit läuft während der Korrektur weiter.</p>
+    </>
     if (cat === 'einmaleins') {
       return (
         <>
@@ -492,8 +501,9 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
     setCurrent(savedPlan ? Math.min(Number(persistentSession.currentPosition) || resumedAnswers.length, Math.max(0, newProblems.length - 1)) : 0)
     setAnswers(resumedAnswers)
     setDecimalReduction(null)
-    setInputValue('')
-    setFinished(false)
+    setInputValue(isTimeTrial && resumedAnswers[0]?.isCorrect === false ? String(resumedAnswers[0].user ?? '') : '')
+    setFinished(Boolean(isTimeTrial && savedPlan && resumedAnswers[0] && (resumedAnswers[0].isCorrect || resumedAnswers[0].firstAttempt)))
+    setTaskElapsed(0)
     setFlashResult(null)
     setSchriftlichInput({ digits: [], parsed: '', valid: false })
     setSelectedAnswerId(null)
@@ -505,7 +515,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
       Number.isFinite(serverRemaining) ? serverRemaining : gameDurationRef.current,
       Math.max(0, gameDurationRef.current - elapsedSinceStart)
     ))
-    setTimeLeft(savedPlan ? resumedTime : gameDurationRef.current)
+    setTimeLeft(isTimeTrial ? 1 : savedPlan ? resumedTime : gameDurationRef.current)
     setMistakeState(null)
     setSchriftlichCheckMode(false)
     trainingErrorPointsRef.current = 0
@@ -527,12 +537,14 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
     if (savedPlan) {
       setCountdown(null)
       setStarted(true)
-      gameClockRef.current = createCountdown(resumedTime)
+      gameClockRef.current = isTimeTrial
+        ? createStopwatch(Date.now, persistentSession?.startedAt ? new Date(persistentSession.startedAt).getTime() : Date.now())
+        : createCountdown(resumedTime)
       return
     }
     if (!isSinglePlayer && persistentToken) savePersistentProgress(newProblems, 0)
     const countdownEndsAt = Date.now() + 3000
-    gameClockRef.current = createCountdown(gameDurationRef.current, Date.now, countdownEndsAt)
+    gameClockRef.current = isTimeTrial ? createStopwatch(Date.now, countdownEndsAt) : createCountdown(gameDurationRef.current, Date.now, countdownEndsAt)
     countdownTimerRef.current = setInterval(() => {
       const remaining = Math.max(0, Math.ceil((countdownEndsAt - Date.now()) / 1000))
       if (remaining === 0) {
@@ -569,6 +581,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
   // countdown while game is running
   const [timeLeft, setTimeLeft] = useState(gameDurationRef.current)
   const syncTimeLeft = () => {
+    if (isTimeTrial) setTaskElapsed(gameClockRef.current?.elapsedSeconds() ?? 0)
     const remaining = gameClockRef.current?.remainingSeconds() ?? timeLeftRef.current
     timeLeftRef.current = remaining
     setTimeLeft(remaining)
@@ -675,7 +688,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
 
   const trainingErrorLimit = getCategoryTrainingErrorLimit(activeCategory)
   const usesTrainingErrorLimit = Boolean(
-    isSinglePlayer && !examContext && !persistentToken && trainingErrorLimit
+    isSinglePlayer && !examContext && !persistentToken && trainingErrorLimit && !isTimeTrial
   )
 
   const registerTrainingError = problem => {
@@ -722,7 +735,9 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
     // In production, block submitting completely empty answers; allow in dev
     const isDev = !!import.meta.env.DEV
     if (!isDev) {
-      if (prob.type === 'primfaktorisierung') {
+      if (prob.variant === 'written-division') {
+        if (!schriftlichInput?.valid && !String(overrideValue ?? inputValue).trim()) return
+      } else if (prob.type === 'primfaktorisierung') {
         const candidateValue = (((overrideValue ?? inputValue)) || '').trim()
         if (!candidateValue.length) return
       } else if (prob.type === 'schriftlich') {
@@ -799,6 +814,11 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
           isCorrect = (whole * denominator + numerator) * prob.denominator === prob.improperNumerator * denominator
         }
       }
+    } else if (prob.type === 'dezimalbrueche' && prob.variant === 'written-division') {
+      const result = validateDecimalDivision(schriftlichInput, overrideValue ?? inputValue, prob)
+      if (!result.valid) return
+      parsed = result.parsed
+      isCorrect = result.isCorrect
     } else if (prob.type === 'dezimalbrueche') {
       const candidateValue = String(overrideValue ?? inputValue ?? '').trim()
       if (prob.direction === 'decimal-to-fraction') {
@@ -842,6 +862,39 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
       isCorrect = parsed === prob.correct
     }
 
+    if (isTimeTrial) {
+      const previous = answers[0]
+      const correctionUsed = Boolean(previous)
+      const elapsedSeconds = gameClockRef.current?.elapsedSeconds() ?? taskElapsed
+      const entry = {
+        ...prob, user: parsed, isCorrect,
+        assisted: isCorrect && correctionUsed,
+        correctionUsed: correctionUsed || !isCorrect,
+        correctionPending: !isCorrect && !correctionUsed,
+        elapsedSeconds, schriftlichSnapshot: schriftlichInput,
+        firstAttempt: previous ? previous.firstAttempt ?? { user: previous.user, schriftlichSnapshot: previous.schriftlichSnapshot } : undefined
+      }
+      setAnswers([entry])
+      if (roomId && !isSinglePlayer && persistentToken) {
+        recordExamAnswer(roomId, 0, entry)
+        savePersistentAnswer(0, entry)
+      }
+      if (!isCorrect && !correctionUsed) {
+        if (prob.type === 'schriftlich') setSchriftlichCheckMode(true)
+        return
+      }
+      gameClockRef.current?.pause()
+      setTaskElapsed(elapsedSeconds)
+      setSelectedAnswerId(prob.id)
+      setFinished(true)
+      if (roomId && !isSinglePlayer) {
+        updateProgress(roomId, 100, [entry])
+        if (!persistentToken) finishGame(roomId, isCorrect ? 1 : 0, isCorrect ? 0 : 1)
+      }
+      onExamFinished?.({ correctCount: isCorrect ? 1 : 0, wrongCount: isCorrect ? 0 : 1, elapsedSeconds, correctionUsed })
+      return
+    }
+
     // Schriftlich and Prozentrechnung mit Gleichungen allow one correction on
     // the current task. Keep that task as one progress entry and make its
     // assisted completion visible instead of showing a red and a green entry.
@@ -859,7 +912,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
       assisted: wasCorrected,
       correctionPending: prob.type === 'schriftlich' && !isCorrect && !isSchriftlichRetry,
       equationSnapshot: prob.type === 'prozent-gleichung' ? equationSnapshot : undefined,
-      schriftlichSnapshot: prob.type === 'schriftlich' ? schriftlichInput : undefined
+      schriftlichSnapshot: prob.type === 'schriftlich' || prob.variant === 'written-division' ? schriftlichInput : undefined
     }
     const isRepeatedSchriftlichAttempt = prob.type === 'schriftlich' && previousAnswer?.id === prob.id
     const replacesAnswer = wasCorrected || isHauptnennerRetry || isRepeatedSchriftlichAttempt
@@ -985,7 +1038,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
   const correctCount = answers.filter(a => a.isCorrect).length
   const wrongCount = answers.filter(a => !a.isCorrect).length
   const ratingThresholds = assignmentContext?.policy?.ratingThresholds || getCategoryRatingThresholds(activeCategory)
-  const resultRating = getCategoryAttemptRating(activeCategory, correctCount, ratingThresholds)
+  const resultRating = getCategoryAttemptRating(activeCategory, isTimeTrial ? { correctCount, answers } : correctCount, ratingThresholds)
   const scoreRange = assignmentContext ? [ratingThresholds[0], ratingThresholds[3]] : getCategoryPerformanceScore(activeCategory)
   // bump key changes every time a correct answer is added, triggering re-animation
   const scoreBumpKey = correctCount
@@ -1023,7 +1076,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
       body: JSON.stringify({
         category: activeCategory,
         assignmentId: assignmentContext?.id || null,
-        durationSeconds: gameDurationRef.current,
+        durationSeconds: isTimeTrial ? Math.min(7200, answers[0]?.elapsedSeconds ?? taskElapsed) : gameDurationRef.current,
         answers
       })
     }).catch(() => {})
@@ -1202,7 +1255,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
               </div>
             </div>
             <div className="score-timer">
-              {timerVisible && <span>Zeit: {formatTime(timeLeft)}</span>}
+              {timerVisible && <span>{isTimeTrial ? 'Benötigte Zeit' : 'Zeit'}: {formatTime(isTimeTrial ? taskElapsed : timeLeft)}</span>}
               <button
                 type="button"
                 className="timer-visibility-button"
@@ -1272,6 +1325,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
                     divisionSteps={problems[current].divisionSteps}
                     onChange={setSchriftlichInput}
                     onEnter={handleSchriftlichSubmit}
+                    initialState={isTimeTrial ? answers[0]?.schriftlichSnapshot : undefined}
                     checkMode={schriftlichCheckMode}
                     review={schriftlichSolutionRevealed}
                     showCorrect={schriftlichSolutionRevealed}
@@ -1285,6 +1339,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
                       operation={problems[current].operation}
                       onChange={setSchriftlichInput}
                     onEnter={handleSchriftlichSubmit}
+                    initialState={isTimeTrial ? answers[0]?.schriftlichSnapshot : undefined}
                     checkMode={schriftlichCheckMode}
                     review={schriftlichSolutionRevealed}
                     showCorrect={schriftlichSolutionRevealed}
@@ -1294,7 +1349,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
                     ) : mistakeState?.field === 'schriftlich' ? (
                       <p className="schriftlich-correction-hint">Auch nach der Verbesserung ist noch ein Fehler enthalten. Hier siehst du die richtige Lösung.</p>
                     ) : schriftlichCheckMode && (
-                      <p className="schriftlich-correction-hint">Noch nicht ganz richtig — bitte korrigiere die falschen Zahlen.</p>
+                      <p className="schriftlich-correction-hint">{isTimeTrial ? 'Du kannst deine Lösung einmal korrigieren. Dafür wird ein Stern abgezogen. Die Zeit läuft weiter.' : 'Noch nicht ganz richtig — bitte korrigiere die falschen Zahlen.'}</p>
                     )}
                     <div className="question-bottom-actions">
                       <button
@@ -1344,6 +1399,8 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
                     crossedOut={Boolean(mistakeState)}
                     mistakeFeedback={mistakeState}
                   />
+                ) : problems[current].variant === 'written-division' ? (
+                  <DecimalDivision key={problems[current].id} problem={problems[current]} value={inputValue} onChange={setInputValue} onWorkChange={setSchriftlichInput} onEnter={submitAnswer} showTick={flashResult === 'correct'} mistakeFeedback={mistakeState} correctionMode={isTimeTrial && answers[0]?.isCorrect === false} initialState={isTimeTrial ? answers[0]?.schriftlichSnapshot : undefined} />
                 ) : problems[current].type === 'dezimalbrueche' ? (
                   <Dezimalbrueche
                     key={problems[current].id}
@@ -1449,16 +1506,15 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
           </div>}
           <div className="summary">
             <div className="result-score-hero">
-              <span className="result-score-number">{correctCount}</span>
-              <span className="result-score-label">richtig gelöst</span>
+              <span className="result-score-number">{isTimeTrial ? formatTime(answers[0]?.elapsedSeconds ?? taskElapsed) : correctCount}</span>
+              <span className="result-score-label">{isTimeTrial ? 'benötigte Zeit' : 'richtig gelöst'}</span>
             </div>
             <div className="result-meta">
-              <span>Falsch: <strong>{wrongCount}</strong></span>
-              <span>Gesamt: <strong>{answers.length}</strong></span>
+              {isTimeTrial ? <span>{correctCount ? 'Aufgabe richtig gelöst.' : 'Aufgabe nach zwei Versuchen nicht gelöst.'}{answers[0]?.correctionUsed && ' Ein Stern Abzug für die Korrektur.'}</span> : <><span>Falsch: <strong>{wrongCount}</strong></span><span>Gesamt: <strong>{answers.length}</strong></span></>}
             </div>
 
             <div className="performance">
-              <ProgressBar correctCount={correctCount} ratingThresholds={ratingThresholds} />
+              {!isTimeTrial && <ProgressBar correctCount={correctCount} ratingThresholds={ratingThresholds} />}
               <div className="performance-comment">
                 <div className="result-rating">
                   <strong>{resultRating.label}</strong>
@@ -1466,7 +1522,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
                     <span aria-hidden="true">{'★'.repeat(resultRating.stars)}<span className="result-rating-stars-empty">{'☆'.repeat(5 - resultRating.stars)}</span></span>
                   </span>
                 </div>
-                {!assignmentContext && <div className="result-performance-message">{getScoreComment(correctCount, scoreRange)}</div>}
+                {!assignmentContext && !isTimeTrial && <div className="result-performance-message">{getScoreComment(correctCount, scoreRange)}</div>}
               </div>
             </div>
           </div>

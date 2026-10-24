@@ -429,7 +429,7 @@ input[type=number], .math-input{padding:0.6rem 0.8rem;font-size:1.5rem;width:120
 
 .category-buttons-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, 220px);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   justify-content: start;
   align-items: stretch;
 }
@@ -468,9 +468,10 @@ input[type=number], .math-input{padding:0.6rem 0.8rem;font-size:1.5rem;width:120
 }
 
 .category-card {
-  width: 220px;
+  width: 100%;
+  min-width: 0;
   min-height: 88px;
-  padding: 1rem 1.25rem;
+  padding: 1rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -520,6 +521,15 @@ input[type=number], .math-input{padding:0.6rem 0.8rem;font-size:1.5rem;width:120
 .category-subbtn:hover {
   border-color: var(--accent);
   background: #f0f6ff;
+}
+
+.category-subactions--text .category-subbtn {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  padding: 0 0.35rem;
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 .category-grade-groups {
@@ -1842,6 +1852,12 @@ footer{margin-top:1.5rem;text-align:center;color:#666}
 /* Bayerische schriftliche Division im gleichen Kästchenraster wie Multiplikation. */
 .division-layout { display: flex; align-items: flex-start; gap: 1.5rem; }
 .division-grid .division-subtraction { border-bottom: 1px solid #000; }
+.division-grid .division-comma-after { position: relative; }
+.division-grid .division-comma { position: absolute; right: 4px; top: 0; height: 100%; display: flex; align-items: center; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Comic Sans', 'Marker Felt', 'Segoe Print', 'Comic Neue', cursive, sans-serif; font-size: 28px; color: #336699; pointer-events: none; }
+.division-grid .division-comma--wrong { color: var(--bad); }
+.decimal-division-fraction { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 1rem 0; flex-wrap: wrap; }
+.decimal-division .schriftlich-grid-container { margin-top: 1rem; }
+.decimal-division-feedback { color: #1f2937; background: #f1f5f9; }
 .division-table {
   display: grid;
   grid-template-columns: max-content max-content;

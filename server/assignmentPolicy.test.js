@@ -3,10 +3,12 @@ const assert = require('node:assert/strict');
 const { validateAssignmentPolicy } = require('./assignmentPolicy');
 const fs = require('node:fs');
 const path = require('node:path');
+const { pathToFileURL } = require('node:url');
 
 const categories = require('../shared/categories.json');
 const source = fs.readFileSync(path.join(__dirname, '../src/utils/categories.js'), 'utf8')
-  .replace(/import CATEGORIES_DATA from .*;/, `const CATEGORIES_DATA = ${JSON.stringify(categories)};`);
+  .replace(/import CATEGORIES_DATA from .*;/, `const CATEGORIES_DATA = ${JSON.stringify(categories)};`)
+  .replace("'./singleTaskRating.js'", JSON.stringify(pathToFileURL(path.join(__dirname, '../src/utils/singleTaskRating.js')).href));
 const helpers = import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 
 test('either goal validates both conditions and preserves them', () => {

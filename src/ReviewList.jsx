@@ -125,7 +125,7 @@ export default function ReviewList({ answers, isCorrect, onSelectSchriftlich, on
             <li key={q.id} {...selectionProps} onClick={handleClick}>
               {q.direction === 'decimal-to-fraction'
                 ? `${q.decimalDisplay} = ${displayValue}`
-                : `${q.numerator}/${q.denominator} = ${displayValue}`}
+                : `${q.numerator}/${q.denominator} ${q.roundingPlaces ? '≈' : '='} ${displayValue}`}
               {renderCorrection(q.correct)}
             </li>
           )

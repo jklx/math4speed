@@ -8,10 +8,12 @@ import WurzelnSolution from './components/WurzelnSolution'
 import Primfaktorisierung from './Primfaktorisierung'
 import GemischteZahlen from './GemischteZahlen'
 import Dezimalbrueche from './Dezimalbrueche'
+import DecimalDivision from './DecimalDivision'
 import ProzentGleichung from './ProzentGleichung'
 import Schriftlich from './Schriftlich'
 import SchriftlicheDivision from './SchriftlicheDivision'
 import AnteileBruchteile from './AnteileBruchteile'
+import { getSingleTaskRating } from './utils/singleTaskRating'
 
 const displayValue = value => value == null || value === '' ? '' : String(value).replace(/(\d)\.(?=\d)/g, '$1,').replace(/-/g, '−')
 
@@ -27,7 +29,9 @@ function ReviewedProblem({ answer, solution }) {
     case 'binomische': return <Binomische {...props} expression={answer.expression} />
     case 'primfaktorisierung': return <Primfaktorisierung {...props} number={answer.number} />
     case 'gemischte-zahlen': return <GemischteZahlen {...props} problem={answer} />
-    case 'dezimalbrueche': return <Dezimalbrueche {...props} problem={answer} />
+    case 'dezimalbrueche': return answer.variant === 'written-division'
+      ? <DecimalDivision {...props} problem={answer} initialState={answer.schriftlichSnapshot} showCorrect={solution} />
+      : <Dezimalbrueche {...props} problem={answer} />
     case 'anteile-bruchteile': return <AnteileBruchteile {...props} problem={answer} />
     case 'prozent-gleichung': return <>
       <ProzentGleichung problem={answer} readOnly reviewValue={value} reviewEquation={solution ? answer.exampleEquation : answer.equationSnapshot?.equationValue} />
@@ -48,16 +52,19 @@ function ReviewedProblem({ answer, solution }) {
   }
 }
 
-export default function AnswerReview({ answer, inputLabel = 'Eingabe' }) {
-  return <div className={`answer-review-grid${answer.type === 'schriftlich' ? ' answer-review-grid--written' : ''}`}>
+export default function AnswerReview({ answer, inputLabel = 'Eingabe', showSolution = true }) {
+  const taskRating = (answer.variant === 'written-division' || answer.type === 'schriftlich') && Number.isFinite(answer.elapsedSeconds)
+    ? getSingleTaskRating({ answers: [answer] }) : null
+  return <div className={`answer-review-grid${!showSolution || answer.type === 'schriftlich' || answer.variant === 'written-division' ? ' answer-review-grid--written' : ''}`}>
     <section className={`answer-review-panel ${answer.assisted ? 'answer-review-panel--assisted' : answer.isCorrect ? 'answer-review-panel--correct' : 'answer-review-panel--wrong'}`}>
       <h3>{inputLabel}</h3>
-      <p className="answer-review-verdict">{answer.assisted ? (answer.type === 'hauptnenner' || answer.type === 'schriftlich' ? 'Teilweise gelöst – nach Verbesserung' : 'Mit Hilfe gelöst') : answer.isCorrect ? '✓ Richtig gelöst' : '✗ Falsch gelöst'}</p>
+      {taskRating && <p className="answer-review-verdict">{Math.floor(answer.elapsedSeconds / 60)}:{String(answer.elapsedSeconds % 60).padStart(2, '0')} Min. · {taskRating.stars} von 5 Sternen{taskRating.correctionUsed ? ' · ein Stern Abzug für die Korrektur' : ''}</p>}
+      <p className="answer-review-verdict">{answer.assisted ? (taskRating ? 'Nach einmaliger Korrektur gelöst' : answer.type === 'hauptnenner' || answer.type === 'schriftlich' ? 'Teilweise gelöst – nach Verbesserung' : 'Mit Hilfe gelöst') : answer.isCorrect ? '✓ Richtig gelöst' : '✗ Falsch gelöst'}</p>
       <div className="question answer-review-question"><ReviewedProblem answer={answer} solution={false} /></div>
     </section>
-    <section className="answer-review-panel">
+    {showSolution && <section className="answer-review-panel">
       <h3>Richtige Lösung</h3><p className="answer-review-verdict" aria-hidden="true">Zum Vergleich</p>
       <div className="question answer-review-question"><ReviewedProblem answer={answer} solution /></div>
-    </section>
+    </section>}
   </div>
 }

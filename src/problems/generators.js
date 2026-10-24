@@ -1,4 +1,5 @@
 import { generateWurzelnProblems } from './wurzeln.js';
+import { createDecimalDivisionProblem, DECIMAL_DIVISORS } from './decimalDivision.js';
 import { reduceDecimalFraction } from './decimalFractions.js';
 // Problem generators extracted from Game.jsx
 import { formatNegativeExpression } from '../utils/negativeNotation.js';
@@ -1751,6 +1752,23 @@ function periodicDecimalText(numerator, denominator) {
   return `${whole},${prefix}(${period})`
 }
 
+export function generateDecimalDivisionProblems(count) {
+  const problems = []
+  const used = new Set()
+  let attempts = 0
+  while (problems.length < count && attempts++ < count * 100) {
+    const denominator = DECIMAL_DIVISORS[Math.floor(Math.random() * DECIMAL_DIVISORS.length)]
+    const numerator = Math.floor(Math.random() * (denominator * 2 - 1)) + 1
+    if (reduceDecimalFraction(numerator, denominator) !== `${numerator}/${denominator}`) continue
+    const problem = createDecimalDivisionProblem(numerator, denominator, Math.random() < 0.5 ? 2 : 3)
+    const key = `${numerator}/${denominator}:${problem.roundingPlaces}`
+    if (used.has(key)) continue
+    used.add(key)
+    problems.push({ ...problem, id: problems.length + 1 })
+  }
+  return problems
+}
+
 export function generateDezimalbruecheProblems(count, settings = {}) {
   const {
     decimalPowerOfTen = true,
@@ -2055,13 +2073,14 @@ export function generateProblems(count, category, settings = {}) {
   if (category === 'schriftlich') return generateSchriftlichProblems(count, settings);
   if (category === 'schriftlich-add') return generateSchriftlichProblems(count, { schriftlichAdd: true, schriftlichSubtract: false, schriftlichMultiply: false });
   if (category === 'schriftlich-subtract') return generateSchriftlichProblems(count, { schriftlichAdd: false, schriftlichSubtract: true, schriftlichMultiply: false });
-  if (category === 'schriftlich-multiply') return generateSchriftlichProblems(count, { schriftlichAdd: false, schriftlichSubtract: false, schriftlichMultiply: true });
-  if (category === 'schriftlich-divide') return generateSchriftlichDivisionProblems(count, settings);
+  if (category === 'schriftlich-multiply') return generateSchriftlichProblems(Math.min(1, count), { schriftlichAdd: false, schriftlichSubtract: false, schriftlichMultiply: true });
+  if (category === 'schriftlich-divide') return generateSchriftlichDivisionProblems(Math.min(1, count), settings);
   if (category === 'hauptnenner') return generateHauptnennerProblems(count, ['easy', 'medium', 'hard'].includes(settings.hauptnennerDifficulty) ? settings.hauptnennerDifficulty : 'medium');
   if (category === 'anteile-bruchteile') return generateAnteileBruchteileProblems(count, settings);
   if (category === 'primfaktorisierung') return generatePrimfaktorisierungProblems(count, settings);
   if (category === 'negative') return generateNegativeProblems(count, settings);
   if (category === 'gemischte-zahlen') return generateGemischteZahlenProblems(count, settings);
+  if (category === 'dezimaldivision') return generateDecimalDivisionProblems(Math.min(1, count));
   if (category === 'dezimalbrueche') return generateDezimalbruecheProblems(count, settings);
   if (category === 'binomische') return generateBinomischeProblems(count, settings);
   if (category === 'prozent-gleichung') return generateProzentGleichungProblems(count, settings);

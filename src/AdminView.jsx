@@ -3,9 +3,10 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useMultiplayer } from './MultiplayerContext'
 import Logo from './Logo'
 import { getOperator } from './utils/getOperator'
-import { getCategoryPerformanceScore, getCategoryProblemCount, getDefaultSettings } from './utils/categories'
+import { getCategoryPerformanceScore, getCategoryProblemCount, getDefaultSettings, isTimeRatedCategory } from './utils/categories'
 import { formatDecimal } from './utils/formatNumber'
 import AnswerDetailDialog from './AnswerDetailDialog'
+import { getSingleTaskRating } from './utils/singleTaskRating'
 
 export default function AdminView() {
   const { roomId } = useParams()
@@ -109,10 +110,16 @@ export default function AdminView() {
   const selectedPlayer = players.find(player => player.id === selectedAnswer?.playerId)
   const selectedProblem = selectedPlayer?.solved?.[selectedAnswer?.position]
   const expectedProblemCount = getCategoryProblemCount(roomState?.settings?.category || settings.category)
+  const isTimeTrial = isTimeRatedCategory(roomState?.settings?.category || settings.category)
+  const taskRating = player => getSingleTaskRating({ answers: player.solved, correctCount: player.score?.time })
+  const taskTime = player => {
+    const seconds = taskRating(player).elapsedSeconds
+    return Number.isFinite(seconds) ? `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : '—'
+  }
   const sortedPlayers = [...players].sort((a, b) => {
     const correctA = (a.solved || []).filter(problem => problem.isCorrect).length
     const correctB = (b.solved || []).filter(problem => problem.isCorrect).length
-    return correctB - correctA || a.username.localeCompare(b.username, 'de')
+    return (isTimeTrial ? taskRating(b).stars - taskRating(a).stars || (taskRating(a).elapsedSeconds || Infinity) - (taskRating(b).elapsedSeconds || Infinity) : correctB - correctA) || a.username.localeCompare(b.username, 'de')
   })
 
   useLayoutEffect(() => {
@@ -191,7 +198,7 @@ export default function AdminView() {
   } : null
 
   // Leaderboard: sorted by correct count (descending - higher is better)
-  const leaderboard = [...finishedPlayerList].sort((a, b) => b.score.time - a.score.time)
+  const leaderboard = [...finishedPlayerList].sort((a, b) => isTimeTrial ? taskRating(b).stars - taskRating(a).stars || taskRating(a).elapsedSeconds - taskRating(b).elapsedSeconds : b.score.time - a.score.time)
   const category = roomState.settings?.category || settings.category
   const [, expectedHighScore] = getCategoryPerformanceScore(category)
   const participantScores = players.map(player => ({
@@ -327,8 +334,8 @@ export default function AdminView() {
                       <tr>
                         <th>#</th>
                         <th>Name</th>
-                        <th>Richtig</th>
-                        <th>Fehler</th>
+                        <th>{isTimeTrial ? 'Sterne' : 'Richtig'}</th>
+                        <th>{isTimeTrial ? 'Zeit' : 'Fehler'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -336,8 +343,8 @@ export default function AdminView() {
                         <tr key={p.id}>
                           <td>{i + 1}.</td>
                           <td className="truncate" title={p.username}>{p.username}</td>
-                          <td>{p.score.time}</td>
-                          <td>{p.score.wrongCount}</td>
+                          <td>{isTimeTrial ? `${taskRating(p).stars}/5` : p.score.time}</td>
+                          <td>{isTimeTrial ? taskTime(p) : p.score.wrongCount}</td>
                         </tr>
                       ))}
                     </tbody>
