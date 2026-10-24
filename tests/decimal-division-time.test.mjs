@@ -62,7 +62,10 @@ test('Lehrer- und Schülerdarstellung verwenden die Zeitbewertung statt Anzahlgr
   assert.match(html, /3:00 Min/)
   assert.match(html, /einmal korrigiert/)
   const policy = renderToStaticMarkup(React.createElement(AssignmentPolicyEditor, { category, value: {}, onChange() {} }))
-  assert.match(policy, /bis 3:00 Minuten 5 Sterne/)
+  assert.match(policy, /aria-label="5 Sterne bis Sekunden"[^>]*value="180"/)
+  assert.match(policy, /aria-label="2 Sterne bis Sekunden"[^>]*value="300"/)
+  assert.match(policy, /★★★★★/)
+  assert.doesNotMatch(policy, /Vorgaben der Kategorie|Gelöschte Versuche/)
   assert.doesNotMatch(policy, /Richtige Antworten pro Versuch/)
   }
 })
@@ -80,5 +83,30 @@ test('Mal und Geteilt erzeugen eine Aufgabe und bewerten Zeit und Korrektur wie 
     assert.equal(generateProblems(10, category).length, 10)
     assert.equal(categories.isTimeRatedCategory(category), false)
     assert.equal(categories.getCategoryAttemptRating(category, 8).stars, 5)
+  }
+})
+
+
+test('eigene Zeitgrenzen gelten an allen Grenzen einschließlich Korrekturabzug', () => {
+  const limits = [60, 90, 120, 150]
+  for (const [seconds, stars] of [[0, 5], [60, 5], [61, 4], [90, 4], [91, 3], [120, 3], [121, 2], [150, 2], [151, 1]]) {
+    assert.equal(getSingleTaskRating({ correctCount: 1, elapsedSeconds: seconds }, limits).stars, stars)
+    assert.equal(getSingleTaskRating({ correctCount: 1, elapsedSeconds: seconds, correctionUsed: true }, limits).stars, stars - 1)
+  }
+  assert.equal(getSingleTaskRating({ correctCount: 0, elapsedSeconds: 30 }, limits).stars, 0)
+})
+
+test('eigene Zeitgrenzen gelten für gespeicherte Versuche, Ziele und alle Zeitkategorien', () => {
+  for (const category of ['dezimaldivision', 'schriftlich-multiply', 'schriftlich-divide']) {
+    const assignment = { category, policy: { goal: { type: 'rating', value: 5 }, ratingThresholds: [60, 90, 120, 150] } }
+    const attempt = { id: 1, completedAt: '2026-10-23T10:00:00Z', correctCount: 1, durationSeconds: 100 }
+    assert.deepEqual(categories.getCategoryRatingThresholds(category), [180, 220, 260, 300])
+    assert.equal(categories.getCategoryAttemptRating(category, attempt, assignment.policy.ratingThresholds).stars, 3)
+    assert.equal(categories.getAssignmentGoalProgress(assignment, [attempt]).achieved, false)
+    assert.equal(categories.getAssignmentGoalProgress(assignment, [{ ...attempt, durationSeconds: 60 }]).achieved, true)
+    const html = renderToStaticMarkup(React.createElement(AttemptCards, { assignment, attempts: [attempt] }))
+    assert.match(html, /3 von 5 Sternen/)
+    const policy = renderToStaticMarkup(React.createElement(AssignmentPolicyEditor, { category, value: assignment.policy, onChange() {} }))
+    assert.match(policy, /aria-label="5 Sterne bis Sekunden"[^>]*value="60"/)
   }
 })

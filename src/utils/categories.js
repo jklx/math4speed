@@ -1,5 +1,5 @@
 import CATEGORIES_DATA from '../../shared/categories.json';
-import { getSingleTaskRating } from './singleTaskRating.js';
+import { getSingleTaskRating, SINGLE_TASK_TIME_LIMITS } from './singleTaskRating.js';
 
 export const CATEGORIES = CATEGORIES_DATA;
 
@@ -13,11 +13,11 @@ export const getCategoryTrainingErrorLimit = category => CATEGORIES[category]?.m
 
 export const getCategoryPerformanceScore = (category) => CATEGORIES[category]?.performanceScore || [10, 30]
 
-// Minimum correct answers for 2, 3, 4 and 5 stars respectively.
-export const getCategoryRatingThresholds = category => CATEGORIES[category]?.attemptRatingThresholds || [10, 17, 24, 30]
+// Count thresholds: minimum answers for 2–5 stars. Time thresholds: maximum seconds for 5–2 stars.
+export const getCategoryRatingThresholds = category => isTimeRatedCategory(category) ? SINGLE_TASK_TIME_LIMITS : CATEGORIES[category]?.attemptRatingThresholds || [10, 17, 24, 30]
 
 export const getCategoryAttemptRating = (category, correctCount, overrides = null) => {
-  if (isTimeRatedCategory(category)) return getSingleTaskRating(typeof correctCount === 'object' ? correctCount : {})
+  if (isTimeRatedCategory(category)) return getSingleTaskRating(typeof correctCount === 'object' ? correctCount : {}, overrides)
   if (typeof correctCount === 'object') correctCount = correctCount.correctCount
   const thresholds = overrides || getCategoryRatingThresholds(category)
   const labels = ['Weiterüben', 'OK', 'Gut', 'Super', 'Hervorragend']

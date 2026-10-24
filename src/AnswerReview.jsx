@@ -52,9 +52,9 @@ function ReviewedProblem({ answer, solution }) {
   }
 }
 
-export default function AnswerReview({ answer, inputLabel = 'Eingabe', showSolution = true }) {
+export default function AnswerReview({ answer, inputLabel = 'Eingabe', showSolution = true, ratingThresholds = null }) {
   const taskRating = (answer.variant === 'written-division' || answer.type === 'schriftlich') && Number.isFinite(answer.elapsedSeconds)
-    ? getSingleTaskRating({ answers: [answer] }) : null
+    ? getSingleTaskRating({ answers: [answer] }, ratingThresholds) : null
   return <div className={`answer-review-grid${!showSolution || answer.type === 'schriftlich' || answer.variant === 'written-division' ? ' answer-review-grid--written' : ''}`}>
     <section className={`answer-review-panel ${answer.assisted ? 'answer-review-panel--assisted' : answer.isCorrect ? 'answer-review-panel--correct' : 'answer-review-panel--wrong'}`}>
       <h3>{inputLabel}</h3>

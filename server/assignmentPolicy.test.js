@@ -61,3 +61,13 @@ test('attempt goal updates after deletion; existing assignments have no goal', a
   assert.equal(getAssignmentGoalProgress(assignment, [{}]).achieved, false);
   assert.equal(getAssignmentGoalProgress({ category: 'einmaleins' }, []), null);
 });
+
+
+test('custom time limits are validated, stored and applied to time-based goals', async () => {
+  const { getAssignmentGoalProgress } = await helpers;
+  const policy = validateAssignmentPolicy({ goal: { type: 'rating', value: 4 }, ratingThresholds: [60, 90, 120, 150] });
+  assert.deepEqual(policy.ratingThresholds, [60, 90, 120, 150]);
+  const assignment = { category: 'dezimaldivision', policy };
+  assert.equal(getAssignmentGoalProgress(assignment, [{ correctCount: 1, durationSeconds: 100 }]).achieved, false);
+  assert.equal(getAssignmentGoalProgress(assignment, [{ correctCount: 1, durationSeconds: 90 }]).achieved, true);
+});

@@ -1564,7 +1564,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
               </div>}
               <div id="answer-review-panel" role={reviewAnswers.length > 1 ? 'tabpanel' : undefined} aria-labelledby={reviewAnswers.length > 1 ? `answer-tab-${selectedAnswerIndex}` : undefined} tabIndex={reviewAnswers.length > 1 ? 0 : undefined}>
                 {reviewAnswers.length > 1 && <h4>Aufgabe {selectedAnswerIndex + 1} von {reviewAnswers.length}</h4>}
-                <AnswerReview key={selectedAnswer.id} answer={selectedAnswer} inputLabel="Meine Eingabe" showSolution={reviewAnswers.length !== 1 || !selectedAnswer.isCorrect} />
+                <AnswerReview ratingThresholds={ratingThresholds} key={selectedAnswer.id} answer={selectedAnswer} inputLabel="Meine Eingabe" showSolution={reviewAnswers.length !== 1 || !selectedAnswer.isCorrect} />
               </div>
             </> : <p>Es wurden noch keine Aufgaben beantwortet.</p>}
           </section>

@@ -62,6 +62,7 @@ export default function AssignmentProgress() {
       </>}
     </section>
     {selectedAttempt && (selectedAttempt.attempt.answers || []).length > 0 && <AnswerDetailDialog
+      ratingThresholds={data.assignment.policy?.ratingThresholds}
       answer={selectedAttempt.attempt.answers[selectedAttempt.position]}
       studentName={selectedAttempt.studentName}
       position={selectedAttempt.position}
