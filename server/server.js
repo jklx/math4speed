@@ -265,7 +265,15 @@ app.post('/api/student/logout', requireStudent, async (request, response, next) 
   }
 });
 
-app.get('/api/student/me', requireStudent, (request, response) => response.json({ student: request.student }));
+app.get('/api/student/me', async (request, response, next) => {
+  if (!isDatabaseConfigured()) return response.status(503).json({ error: 'Die Schülerverwaltung ist noch nicht eingerichtet.' });
+  try {
+    const student = await findStudentSession(readCookies(request)[STUDENT_COOKIE]);
+    return response.json({ student: student || null });
+  } catch (error) {
+    return next(error);
+  }
+});
 
 app.post('/api/student/practice-sessions', requireStudent, async (request, response, next) => {
   let normalized;
