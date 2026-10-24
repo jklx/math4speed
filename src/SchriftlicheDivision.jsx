@@ -198,7 +198,7 @@ export default function SchriftlicheDivision({
   )
 
   return (
-    <div className="question-centered">
+    <div className="question-centered division-work">
       <div className="schriftlich-grid-container">
         <div className="division-layout">
           <div

@@ -1632,11 +1632,7 @@ footer{margin-top:1.5rem;text-align:center;color:#666}
 .schriftlich-grid-container {
   position: relative;
   display: inline-block;
-  background: #fff;
-  padding: 1.2rem 1.5rem 1.2rem 1.5rem;
-  border-radius: 10px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-  margin: 0 auto 1.5rem;
+  margin: 0 auto;
 }
 
 .schriftlich-correction-hint {
@@ -1850,16 +1846,15 @@ footer{margin-top:1.5rem;text-align:center;color:#666}
 }
 
 /* Bayerische schriftliche Division im gleichen Kästchenraster wie Multiplikation. */
-.division-layout { display: flex; align-items: flex-start; gap: 1.5rem; }
+.division-work { width: 100%; min-width: 0; }
+.division-work .schriftlich-grid-container { box-sizing: border-box; max-width: 100%; overflow-x: auto; }
+.division-layout { display: flex; align-items: flex-start; gap: 1.5rem; width: max-content; }
 .division-grid .division-subtraction { border-bottom: 1px solid #000; }
 .division-grid .division-comma-after { position: relative; }
 .division-grid .division-comma { position: absolute; right: 4px; top: 0; height: 100%; display: flex; align-items: center; font-family: 'Chalkboard SE', 'Comic Sans MS', 'Comic Sans', 'Marker Felt', 'Segoe Print', 'Comic Neue', cursive, sans-serif; font-size: 28px; color: #336699; pointer-events: none; }
 .division-grid .division-comma--wrong { color: var(--bad); }
 .decimal-division-fraction { display: flex; align-items: center; justify-content: center; gap: 0.6rem; margin: 1rem 0; flex-wrap: wrap; }
-.decimal-division > .question-centered { width: 100%; min-width: 0; }
-.decimal-division .schriftlich-grid-container { box-sizing: border-box; max-width: 100%; overflow-x: auto; margin-top: 1rem; }
-.decimal-division .division-layout { flex-direction: row; width: max-content; }
-.decimal-division .division-table { border-top: 0; border-left: 1px solid #cbd5e1; }
+.decimal-division .schriftlich-grid-container { margin-top: 1rem; }
 .decimal-division-feedback { color: #1f2937; background: #f1f5f9; }
 .division-table {
   display: grid;
@@ -1879,10 +1874,6 @@ footer{margin-top:1.5rem;text-align:center;color:#666}
   height: 30px;
   border: 1px solid #ddd;
   font-size: 18px;
-}
-@media (max-width: 900px) {
-  .division-layout { flex-direction: column; }
-  .division-table { border-left: 0; border-top: 1px solid #cbd5e1; }
 }
 .answer-input {
   border: 1px solid #cbd5e1;
