@@ -192,7 +192,6 @@ import ProzentGleichung from './ProzentGleichung'
 import GemischteZahlen from './GemischteZahlen'
 import Dezimalbrueche from './Dezimalbrueche'
 import AnteileBruchteile, { formatAnteileBruchteileAnswer } from './AnteileBruchteile'
-import ReviewList from './ReviewList'
 import AnswerReview from './AnswerReview'
 import { CategoryConfigurator } from './CategoryConfigurator'
 import FormattedFractionText from './components/FormattedFractionText'
@@ -1045,9 +1044,22 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
 
   const reviewAnswers = answers
   const schriftlichSolutionRevealed = trainingAbortPending || mistakeState?.field === 'schriftlich'
-  const selectedAnswer = selectedAnswerId == null
-    ? null
-    : reviewAnswers.find(a => a.id === selectedAnswerId) || null
+  const selectedAnswer = reviewAnswers.find(a => a.id === selectedAnswerId) || reviewAnswers[0] || null
+  const selectedAnswerIndex = reviewAnswers.indexOf(selectedAnswer)
+
+  const handleReviewTabKeyDown = event => {
+    const offsets = { ArrowRight: 1, ArrowLeft: -1 }
+    let index
+    if (event.key === 'Home') index = 0
+    else if (event.key === 'End') index = reviewAnswers.length - 1
+    else if (event.key in offsets) index = (selectedAnswerIndex + offsets[event.key] + reviewAnswers.length) % reviewAnswers.length
+    else return
+    event.preventDefault()
+    setSelectedAnswerId(reviewAnswers[index].id)
+    const tab = event.currentTarget.querySelectorAll('[role="tab"]')[index]
+    tab.focus()
+    tab.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
 
   // Cleanup timers on unmount
   useEffect(() => {
@@ -1533,27 +1545,29 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
             </div>
           )}
 
-          <h3>Aufgabenübersicht</h3>
-          <div className="review-container">
-            <div className="review-column">
-              <h4>Richtig gelöst ({answers.filter(a => a.isCorrect).length})</h4>
-              <ReviewList
-                answers={answers}
-                isCorrect={true}
-                onSelectAnswer={answer => setSelectedAnswerId(answer.id)}
-              />
-            </div>
-            <div className="review-column">
-              <h4>Falsch gelöst ({answers.filter(a => !a.isCorrect).length})</h4>
-              <ReviewList
-                answers={answers}
-                isCorrect={false}
-                onSelectAnswer={answer => setSelectedAnswerId(answer.id)}
-              />
-            </div>
-          </div>
-
-          {selectedAnswer && <section className="schriftlich-review-detail"><div className="answer-detail-header"><h4>Detailansicht</h4><button type="button" className="management-link-button" onClick={() => setSelectedAnswerId(null)}>Schließen</button></div><AnswerReview key={selectedAnswer.id} answer={selectedAnswer} inputLabel="Meine Eingabe" /></section>}
+          <section className="answer-tabs-review" aria-labelledby="answer-review-heading">
+            <h3 id="answer-review-heading">{reviewAnswers.length === 1 ? 'Detailansicht' : 'Detailansicht der Aufgaben'}</h3>
+            {selectedAnswer ? <>
+              {reviewAnswers.length > 1 && <div className="answer-review-tabs" role="tablist" aria-label="Aufgaben" onKeyDown={handleReviewTabKeyDown}>
+                {reviewAnswers.map((answer, index) => <button
+                  key={answer.id}
+                  type="button"
+                  role="tab"
+                  id={`answer-tab-${index}`}
+                  aria-controls="answer-review-panel"
+                  aria-selected={index === selectedAnswerIndex}
+                  aria-label={`Aufgabe ${index + 1}: ${answer.isCorrect ? 'richtig' : 'falsch'}${answer.assisted ? ', mit Verbesserung' : ''}`}
+                  tabIndex={index === selectedAnswerIndex ? 0 : -1}
+                  className={`answer-review-tab answer-review-tab--${answer.isCorrect ? 'correct' : 'wrong'}`}
+                  onClick={() => setSelectedAnswerId(answer.id)}
+                ><span aria-hidden="true">{answer.isCorrect ? '✓' : '✗'}</span> {index + 1}</button>)}
+              </div>}
+              <div id="answer-review-panel" role={reviewAnswers.length > 1 ? 'tabpanel' : undefined} aria-labelledby={reviewAnswers.length > 1 ? `answer-tab-${selectedAnswerIndex}` : undefined} tabIndex={reviewAnswers.length > 1 ? 0 : undefined}>
+                {reviewAnswers.length > 1 && <h4>Aufgabe {selectedAnswerIndex + 1} von {reviewAnswers.length}</h4>}
+                <AnswerReview key={selectedAnswer.id} answer={selectedAnswer} inputLabel="Meine Eingabe" showSolution={reviewAnswers.length !== 1 || !selectedAnswer.isCorrect} />
+              </div>
+            </> : <p>Es wurden noch keine Aufgaben beantwortet.</p>}
+          </section>
 
         </main>
       )}

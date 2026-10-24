@@ -2418,3 +2418,14 @@ button.problem-entry:focus-visible, .review-list [role="button"]:focus-visible {
 .wurzeln-solution li+li{margin-top:1rem}
 .wurzeln-solution p{margin:0 0 0.4rem}
 .wurzeln-solution__expression{font-size:1.25rem;overflow-wrap:anywhere}
+
+/* Result details: each task is directly accessible through a status-colored tab. */
+.answer-tabs-review { margin-top: 1.5rem; }
+.answer-review-tabs { display: flex; flex-wrap: wrap; gap: .3rem; padding: .25rem; margin-bottom: 1rem; }
+.answer-review-tabs .answer-review-tab { flex: 0 0 auto; min-width: 2.75rem; min-height: 2.25rem; padding: .3rem .45rem; border: 2px solid currentColor; border-radius: 6px; font: inherit; font-size: .875rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.answer-review-tabs .answer-review-tab--correct { color: #166534; background: #f0fdf4; }
+.answer-review-tabs .answer-review-tab--wrong { color: #991b1b; background: #fef2f2; }
+.answer-review-tabs .answer-review-tab--correct[aria-selected="true"] { background: #166534; color: #fff; border-color: #166534; }
+.answer-review-tabs .answer-review-tab--wrong[aria-selected="true"] { background: #991b1b; color: #fff; border-color: #991b1b; }
+.answer-review-tab:focus-visible, .answer-tabs-review [role="tabpanel"]:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.answer-tabs-review [role="tabpanel"] > h4 { margin: 0 0 1rem; }
