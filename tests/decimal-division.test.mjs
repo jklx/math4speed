@@ -170,8 +170,32 @@ test('leere Notizkästchen bleiben neutral, nur fehlende erforderliche Ergebnisz
     requiredQuotientDigits: problem.quotientDecimalIndex + problem.roundingPlaces,
     review: true,
   }))
-  const missing = [...html.matchAll(/class="digit-input[^\"]* missing"/g)]
+  const missing = [...html.matchAll(/class="digit-input[^"]* missing"/g)]
   assert.equal(missing.length, problem.quotientDecimalIndex + problem.roundingPlaces)
+})
+
+test('rechts vom letzten Rest kann bei der Dezimaldivision eine weitere Null heruntergeholt werden', () => {
+  const problem = createDecimalDivisionProblem(1, 7, 2)
+  const props = {
+    dividend: problem.numerator, divisor: problem.denominator,
+    correctDigits: problem.correctDigits, divisionSteps: problem.divisionSteps,
+    review: true, showCorrect: true,
+  }
+  const finalInputs = extraProps => {
+    const html = renderToStaticMarkup(React.createElement(SchriftlicheDivision, { ...props, ...extraProps }))
+    const cols = Number(html.match(/grid-template-columns:repeat\((\d+),/)[1])
+    const cells = [...html.matchAll(/<div class="grid-cell[^"]*">/g)].map(match => match.index)
+    assert.equal(cells.length, cols * (problem.divisionSteps.length * 2 + 1))
+    return cells.slice(-cols).map((start, index) => ({
+      index, content: html.slice(start, cells.slice(-cols)[index + 1] ?? html.length),
+    })).filter(cell => cell.content.includes('digit-input'))
+  }
+  const integerInputs = finalInputs({})
+  const decimalInputs = finalInputs({ quotientDecimalIndex: problem.quotientDecimalIndex })
+  assert.equal(decimalInputs.length, integerInputs.length + 1)
+  assert.equal(decimalInputs[0].index, integerInputs[0].index)
+  assert.equal(decimalInputs.at(-1).index, integerInputs.at(-1).index + 1)
+  assert.match(decimalInputs.at(-1).content, />0<\/div>/)
 })
 
 test('Periodeneingabe prüft die Klammerposition und erhält die tatsächliche Eingabe', () => {

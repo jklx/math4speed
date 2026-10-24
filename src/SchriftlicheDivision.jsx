@@ -18,9 +18,12 @@ export default function SchriftlicheDivision({
   requiredQuotientDigits = correctDigits.length
 }) {
   const dividendDisplay = String(dividend)
-  const partialTruth = divisionSteps.map((step, index) => String(
-    index < divisionSteps.length - 1 ? divisionSteps[index + 1].partial : step.remainder
-  ).split(''))
+  const canBringDownFinalZero = quotientDecimalIndex != null
+  const partialTruth = divisionSteps.map((step, index) => {
+    const isLast = index === divisionSteps.length - 1
+    const value = String(isLast ? step.remainder : divisionSteps[index + 1].partial)
+    return (isLast && canBringDownFinalZero ? `${value}0` : value).split('')
+  })
   const [quotient, setQuotient] = useState(() => Array(correctDigits.length).fill(''))
   const [decimalIndex, setDecimalIndex] = useState(initialState?.quotientDecimalIndex ?? null)
   const [products, setProducts] = useState(() => divisionSteps.map(step => Array(String(step.product).length).fill('')))
@@ -94,7 +97,7 @@ export default function SchriftlicheDivision({
       truth: partialTruth[index],
       user: partials[index] || [],
       // A Zwischenwert is written after the next digit has been brought down.
-      endIndex: divisionSteps[index + 1]?.endIndex ?? step.endIndex ?? String(dividend).length - 1
+      endIndex: divisionSteps[index + 1]?.endIndex ?? ((step.endIndex ?? String(dividend).length - 1) + (canBringDownFinalZero ? 1 : 0))
     }
   ])
   const headerWidth = dividendDisplay.length + String(divisor).length + correctDigits.length + 2
