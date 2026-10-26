@@ -4,6 +4,9 @@ import { padLeft } from './utils/padLeft'
 const sanitizeDigit = (value) => value.replace(/[^0-9]/g, '').slice(0, 1)
 
 export default function Schriftlich({ aDigits = [], bDigits = [], summandsDigits = null, correctDigits = [], partialProducts = [], operation = 'add', onChange, onEnter, initialState, review, checkMode = false, showCorrect = false }) {
+  const focusInput = event => {
+    if (!review) event.currentTarget.focus({ preventScroll: true })
+  }
   const isMultiply = operation === 'multiply'
   const isAdd = operation === 'add'
   const isSubtract = operation === 'subtract'
@@ -374,6 +377,8 @@ export default function Schriftlich({ aDigits = [], bDigits = [], summandsDigits
                 data-col={i}
                 className="digit-input blue small"
                 tabIndex={tabIndexFor('carry', i)}
+                onPointerDown={focusInput}
+                onClick={focusInput}
                 onKeyDown={e => handleKeyDown(e, 'carry', i)}
               >
                 {carryDigits[i] || ''}
@@ -393,6 +398,8 @@ export default function Schriftlich({ aDigits = [], bDigits = [], summandsDigits
               data-col={i}
               className={`digit-input blue${isResultWrong(i) ? ' wrong' : ''}${isResultMissing(i) ? ' missing' : ''}`}
               tabIndex={tabIndexFor('result', i)}
+              onPointerDown={focusInput}
+              onClick={focusInput}
               onKeyDown={e => handleKeyDown(e, 'result', i)}
             >
               {showCorrect ? (correctCells[i] ?? '').toString() : (answerDigits[i] || '')}
@@ -443,6 +450,8 @@ export default function Schriftlich({ aDigits = [], bDigits = [], summandsDigits
               data-col={i}
               className={`digit-input blue${isResultWrong(i) ? ' wrong' : ''}${isResultMissing(i) ? ' missing' : ''}`}
               tabIndex={tabIndexFor('result', i)}
+              onPointerDown={focusInput}
+              onClick={focusInput}
               onKeyDown={e => handleKeyDown(e, 'result', i)}
             >
               {showCorrect ? (correctCells[i] ?? '').toString() : (answerDigits[i] || '')}
@@ -490,6 +499,8 @@ export default function Schriftlich({ aDigits = [], bDigits = [], summandsDigits
                       data-col={globalCol}
                       className={`digit-input${isPartialWrong(rowIdx, globalCol) ? ' wrong' : ''}${isPartialMissing(rowIdx, globalCol) ? ' missing' : ''}`}
                       tabIndex={tabIndexFor(`partial-${rowIdx}`, globalCol)}
+                      onPointerDown={focusInput}
+                      onClick={focusInput}
                       onKeyDown={e => handleKeyDown(e, `partial-${rowIdx}`, globalCol)}
                     >
                       {showCorrect ? (templateRow.filter(d => d !== null && d !== undefined)[L - 1 - (rightGlobal - globalCol)] ?? '').toString() : (row[globalCol] || '')}
@@ -520,6 +531,8 @@ export default function Schriftlich({ aDigits = [], bDigits = [], summandsDigits
                     data-col={globalCol}
                     className="digit-input blue small"
                     tabIndex={tabIndexFor('carry', idx)}
+                    onPointerDown={focusInput}
+                    onClick={focusInput}
                     onKeyDown={e => handleKeyDown(e, 'carry', globalCol)}
                   >
                     {carryDigits[idx] || ''}
@@ -549,6 +562,8 @@ export default function Schriftlich({ aDigits = [], bDigits = [], summandsDigits
                     data-col={globalCol}
                     className={`digit-input blue${isResultWrong(idx) ? ' wrong' : ''}${isResultMissing(idx) ? ' missing' : ''}`}
                     tabIndex={tabIndexFor('result', idx)}
+                    onPointerDown={focusInput}
+                    onClick={focusInput}
                     onKeyDown={e => handleKeyDown(e, 'result', globalCol)}
                   >
                     {showCorrect ? (correctCells[idx] ?? '').toString() : (answerDigits[idx] || '')}

@@ -69,6 +69,10 @@ export default function SchriftlicheDivision({
     if (!review) document.querySelector("[data-division-tab='1']")?.focus()
   }, [])
 
+  const focusInput = event => {
+    if (!review) event.currentTarget.focus({ preventScroll: true })
+  }
+
   const keyDown = (event, setValue) => {
     if (event.key === 'Enter') {
       event.preventDefault()
@@ -118,6 +122,8 @@ export default function SchriftlicheDivision({
       aria-label={label || `Rechenziffer ${tabIndex}`}
       aria-readonly={review}
       data-division-tab={tabIndex}
+      onPointerDown={focusInput}
+      onClick={focusInput}
       onKeyDown={event => {
         if (quotientDecimalIndex != null && quotientIndex != null && [',', '.'].includes(event.key)) {
           event.preventDefault()
