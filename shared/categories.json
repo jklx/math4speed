@@ -348,5 +348,123 @@
         45
       ]
     }
+  },
+  "lineare-funktionen": {
+    "label": "Lineare Funktionen",
+    "grade": "8. Klasse",
+    "problemCount": 10,
+    "durationMinutes": 5,
+    "maxTrainingErrors": 3,
+    "settings": [
+      {
+        "key": "linearDetermineTerm",
+        "label": "Funktionsterm bestimmen",
+        "defaultValue": true
+      },
+      {
+        "key": "linearDrawGraph",
+        "label": "Graph zeichnen",
+        "defaultValue": true
+      }
+    ],
+    "performanceScore": [
+      3,
+      8
+    ],
+    "attemptRatingThresholds": [
+      3,
+      5,
+      7,
+      8
+    ],
+    "performance": {
+      "default": [
+        25,
+        60
+      ]
+    }
+  },
+  "lineare-funktionen-term": {
+    "hidden": true,
+    "label": "Lineare Funktionen: Funktionsterm bestimmen",
+    "homepageLabel": "Funktionsterm bestimmen",
+    "homepageGroup": "lineare-funktionen",
+    "homepageGroupLabel": "Lineare Funktionen",
+    "grade": "8. Klasse",
+    "problemCount": 10,
+    "durationMinutes": 5,
+    "maxTrainingErrors": 3,
+    "settings": [],
+    "performanceScore": [
+      3,
+      8
+    ],
+    "attemptRatingThresholds": [
+      3,
+      5,
+      7,
+      8
+    ],
+    "performance": {
+      "default": [
+        25,
+        60
+      ]
+    }
+  },
+  "lineare-funktionen-graph": {
+    "hidden": true,
+    "label": "Lineare Funktionen: Graph zeichnen",
+    "homepageLabel": "Graph zeichnen",
+    "homepageGroup": "lineare-funktionen",
+    "homepageGroupLabel": "Lineare Funktionen",
+    "grade": "8. Klasse",
+    "problemCount": 10,
+    "durationMinutes": 5,
+    "maxTrainingErrors": 3,
+    "settings": [],
+    "performanceScore": [
+      3,
+      8
+    ],
+    "attemptRatingThresholds": [
+      3,
+      5,
+      7,
+      8
+    ],
+    "performance": {
+      "default": [
+        25,
+        60
+      ]
+    }
+  },
+  "gebrochen-rationale-funktionen": {
+    "label": "Gebrochen-rationale Funktionen",
+    "grade": "8. Klasse",
+    "problemCount": 10,
+    "durationMinutes": 5,
+    "maxTrainingErrors": 3,
+    "settings": [
+      { "key": "rationalDetermineTerm", "label": "Funktionsterm bestimmen", "defaultValue": true },
+      { "key": "rationalDrawGraph", "label": "Graph zeichnen", "defaultValue": true }
+    ],
+    "performanceScore": [
+      3,
+      8
+    ],
+    "attemptRatingThresholds": [
+      3,
+      5,
+      7,
+      8
+    ],
+    "performance": {
+      "default": [
+        25,
+        60
+      ]
+    }
   }
 }

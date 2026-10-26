@@ -184,6 +184,10 @@ import Hauptnenner from './Hauptnenner'
 import { validateHauptnenner, parseHauptnennerInput } from './problems/validate'
 import Negative from './Negative'
 import Binomische from './Binomische'
+import LineareFunktionen from './LineareFunktionen'
+import GebrochenRationaleFunktionen from './GebrochenRationaleFunktionen'
+import { RATIONAL_CATEGORY, RATIONAL_DRAW, validateRationalInput, formatRationalTerm } from './problems/rationalFunctions'
+import { isLinearProblem, LINEAR_CATEGORY, LINEAR_TERM, LINEAR_GRAPH, validateLinearInput, formatLinearTerm } from './problems/linearFunctions'
 import Wurzeln from './Wurzeln'
 import { validateWurzeln } from './problems/wurzeln'
 import { displayPowers } from './utils/powers'
@@ -195,6 +199,7 @@ import AnteileBruchteile, { formatAnteileBruchteileAnswer } from './AnteileBruch
 import AnswerReview from './AnswerReview'
 import { CategoryConfigurator } from './CategoryConfigurator'
 import FormattedFractionText from './components/FormattedFractionText'
+import FractionExpression from './components/FractionExpression'
 
 const BATCH_SIZE = 100
 export default function Game({ isSinglePlayer, examContext = null, onExamFinished = null, persistentToken = null, persistentSession = null, assignmentContext = null }) {
@@ -404,6 +409,8 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
         </>
       )
     }
+    if (cat === RATIONAL_CATEGORY) return <><p>Du hast {mins} Minuten Zeit für gebrochen-rationale Funktionen der Form <FractionExpression value="f(x) = 1/(x + b) + c" />.</p><p>Bestimme den Funktionsterm zum Graphen oder verschiebe die Asymptoten und zeichne mindestens vier Punkte auf beiden Seiten der Hyperbel ein.</p></>
+    if ([LINEAR_CATEGORY, LINEAR_TERM, LINEAR_GRAPH].includes(cat)) return <><p>Du hast {mins} Minuten Zeit für lineare Funktionen.</p>{cat !== LINEAR_GRAPH && <p>Gib den vollständigen Funktionsterm zum angezeigten Graphen ein. Du kannst durch zwei Klicks ein Steigungsdreieck einzeichnen. Steigungen kannst du auch als Bruch eingeben, z. B. <FormattedFractionText>2/3</FormattedFractionText>.</p>}{cat !== LINEAR_TERM && <p>Zeichne die angegebene Gerade, indem du zwei Punkte anklickst. Klicke einen gesetzten Punkt erneut an, um ihn zu entfernen. Nach zwei Punkten beginnt der nächste Klick eine neue Gerade. Bestätige mit „Antwort prüfen“.</p>}</>
     if (cat === 'wurzeln') return <><p>Du hast {mins} Minuten Zeit, Wurzelterme vollständig zu vereinfachen.</p><p>Gib exakte Ergebnisse ein, z. B. <kbd><FormattedRootText>3√5</FormattedRootText></kbd>. Nutze dafür den √-Knopf. Alternativ kannst du <kbd>3sqrt(5)</kbd> tippen; Hochzahlen als <kbd>x^2</kbd>. Bei Variablen kann ein Betrag nötig sein: Eingabe <kbd>|x|</kbd>. Beachte den angegebenen Definitionsbereich.</p><p>Beispiele: <FormattedRootText>√3 · √48 = 12; 8√5 + 2√5 = 10√5; √((−7)²) = 7; √(x²) = |x|; √(x⁴) = x².</FormattedRootText></p></>
     if (cat === 'binomische') {
       return (
@@ -659,6 +666,8 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
   }, [timeLeft, started, finished])
 
   const formatCorrectAnswer = (prob) => {
+    if (prob.type === RATIONAL_CATEGORY) return formatRationalTerm(prob)
+    if (isLinearProblem(prob)) return formatLinearTerm(prob)
     if (prob.type === 'primfaktorisierung') return prob.factors.join(' · ')
     if (prob.type === 'wurzeln') return displayPowers(prob.correct).replace(/-/g, '−')
     if (prob.type === 'binomische') return prob.correct.replace(/\^2/g, '²')
@@ -748,7 +757,17 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
       }
     }
 
-    if (prob.type === 'hauptnenner') {
+    if (prob.type === RATIONAL_CATEGORY) {
+      const result = validateRationalInput(overrideValue ?? inputValue, prob)
+      if (!result.valid) return
+      parsed = result.parsed
+      isCorrect = result.isCorrect
+    } else if (isLinearProblem(prob)) {
+      const result = validateLinearInput(overrideValue ?? inputValue, prob)
+      if (!result.valid) return
+      parsed = result.parsed
+      isCorrect = result.isCorrect
+    } else if (prob.type === 'hauptnenner') {
       const result = validateHauptnenner(overrideValue ?? inputValue, prob)
       if (!result.valid) return
       parsed = result.parsed
@@ -894,11 +913,13 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
       return
     }
 
-    // Schriftlich and Prozentrechnung mit Gleichungen allow one correction on
+    // These exercise formats allow one correction on
     // the current task. Keep that task as one progress entry and make its
     // assisted completion visible instead of showing a red and a green entry.
     const previousAnswer = answers[answers.length - 1]
-    const canBeCorrected = prob.type === 'schriftlich' || prob.type === 'prozent-gleichung' || prob.type === 'hauptnenner'
+    const isRationalDrawing = prob.type === RATIONAL_CATEGORY && prob.variant === RATIONAL_DRAW
+    const isRationalDrawingRetry = isRationalDrawing && previousAnswer?.id === prob.id && previousAnswer.isCorrect === false
+    const canBeCorrected = isRationalDrawing || prob.type === 'schriftlich' || prob.type === 'prozent-gleichung' || prob.type === 'hauptnenner'
     const isHauptnennerRetry = prob.type === 'hauptnenner' && previousAnswer?.id === prob.id && previousAnswer.isCorrect === false
     const isSchriftlichRetry = isSchriftlichCorrectionAttempt(prob, previousAnswer)
     const wasCorrected = canBeCorrected && isCorrect && previousAnswer?.id === prob.id && previousAnswer.isCorrect === false
@@ -909,12 +930,13 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
       hauptnennerFirstAttempt: isHauptnennerRetry ? previousAnswer.hauptnennerSnapshot : undefined,
       isCorrect,
       assisted: wasCorrected,
-      correctionPending: prob.type === 'schriftlich' && !isCorrect && !isSchriftlichRetry,
+      correctionPending: !isCorrect && ((prob.type === 'schriftlich' && !isSchriftlichRetry) || (isRationalDrawing && !isRationalDrawingRetry)),
+      firstAttempt: isRationalDrawingRetry ? { user: previousAnswer.user } : undefined,
       equationSnapshot: prob.type === 'prozent-gleichung' ? equationSnapshot : undefined,
       schriftlichSnapshot: prob.type === 'schriftlich' || prob.variant === 'written-division' ? schriftlichInput : undefined
     }
     const isRepeatedSchriftlichAttempt = prob.type === 'schriftlich' && previousAnswer?.id === prob.id
-    const replacesAnswer = wasCorrected || isHauptnennerRetry || isRepeatedSchriftlichAttempt
+    const replacesAnswer = wasCorrected || isHauptnennerRetry || isRationalDrawingRetry || isRepeatedSchriftlichAttempt
     const newAnswers = replacesAnswer
       ? [...answers.slice(0, -1), newEntry]
       : [...answers, newEntry]
@@ -976,6 +998,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
       // Wrong answer: show mistake panel and pause timer
       const limitReached = registerTrainingError(prob)
       setAnswers(newAnswers)
+      if (isRationalDrawing && !isRationalDrawingRetry && !limitReached) return
       const rawUserAnswer = String(overrideValue ?? inputValue ?? '').trim() || String(parsed ?? '?')
       const userAnswerDisplay = prob.type === 'primfaktorisierung'
         ? rawUserAnswer.trim().split(/\s+/).filter(Boolean).join(' · ')
@@ -993,7 +1016,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
               ? prob.variant === 'anteil' ? rawUserAnswer : `${rawUserAnswer} ${prob.answerUnit || prob.unit}`
             : rawUserAnswer
       setMistakeState({
-        canRetry: prob.type === 'hauptnenner' && !isHauptnennerRetry && !limitReached,
+        canRetry: !limitReached && ((prob.type === 'hauptnenner' && !isHauptnennerRetry) || (isRationalDrawing && !isRationalDrawingRetry)),
         userAnswerDisplay,
         correctAnswerDisplay: formatCorrectAnswerOptions(prob).join('\n'),
         field: prob.type === 'prozent-gleichung' ? 'result' : 'other',
@@ -1008,7 +1031,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
       finishTrainingAfterErrorLimit()
       return
     }
-    if (problems[current].type === 'hauptnenner' && mistakeState?.canRetry) {
+    if (mistakeState?.canRetry) {
       setMistakeState(null)
       setTimerPaused(false)
       return
@@ -1436,6 +1459,10 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
                     crossedOut={Boolean(mistakeState)}
                     mistakeFeedback={mistakeState}
                   />
+                ) : problems[current].type === RATIONAL_CATEGORY ? (
+                  <GebrochenRationaleFunktionen key={problems[current].id} problem={problems[current]} correctionMode={answers.some(answer => answer.id === problems[current].id && answer.correctionPending)} checkedValue={answers.find(answer => answer.id === problems[current].id && answer.correctionPending)?.user} value={inputValue} onChange={setInputValue} onEnter={submitAnswer} showTick={flashResult === 'correct'} mistakeFeedback={mistakeState} />
+                ) : isLinearProblem(problems[current]) ? (
+                  <LineareFunktionen key={problems[current].id} problem={problems[current]} value={inputValue} onChange={setInputValue} onEnter={submitAnswer} showTick={flashResult === 'correct'} mistakeFeedback={mistakeState} />
                 ) : problems[current].type === 'wurzeln' ? (
                   <Wurzeln key={problems[current].id} problem={problems[current]} value={inputValue} onChange={setInputValue} onEnter={submitAnswer} showTick={flashResult === 'correct'} mistakeFeedback={mistakeState} />
                 ) : problems[current].type === 'binomische' ? (

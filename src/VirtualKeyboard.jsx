@@ -108,9 +108,22 @@ function getProzentLayout() {
   }
 }
 
+function getLinearLayout() {
+  return { cols: 4, keys: [
+    '7', '8', '9', '⌫',
+    '4', '5', '6', '/',
+    '1', '2', '3', '−',
+    '0', ',', 'x', '+',
+    'f', '(', ')', '=',
+    'y', '*', { label: '↵', colSpan: 2 },
+  ] }
+}
+
 export default function VirtualKeyboard({ category, variable, onKey }) {
   const layout =
-    category === 'binomische'
+    ['lineare-funktionen-term', 'gebrochen-rationale-funktionen'].includes(category)
+      ? getLinearLayout()
+      : category === 'binomische'
       ? getBinomischeLayout(variable)
       : category === 'prozent-gleichung'
         ? getProzentLayout()

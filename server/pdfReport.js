@@ -1,4 +1,6 @@
 const PDFDocument = require('pdfkit');
+const { RATIONAL_CATEGORY, RATIONAL_DRAW, formatRationalAnswer } = require('../src/problems/rationalFunctions.js');
+const { formatLinearAnswer } = require('../src/problems/linearFunctions.js');
 const { formatDecimal } = require('../src/utils/formatNumber');
 const { normalizePowers } = require('../src/utils/powers');
 const { getSingleTaskRating } = require('../src/utils/singleTaskRating.js');
@@ -75,6 +77,13 @@ function formatProblem(problem, includeUserAnswer = true) {
     case 'wurzeln':
       question = `${text(problem.expression)}${problem.variable ? ` (${text(problem.variableDomain ?? 'x > 0')})` : ''} = ${text(problem.correct)}`;
       break;
+    case 'gebrochen-rationale-funktionen':
+      question = `${problem.variant === RATIONAL_DRAW ? 'Gebrochen-rationale Funktion zeichnen' : 'Gebrochen-rationale Funktion bestimmen'}: ${text(problem.correct)}`;
+      break;
+    case 'lineare-funktionen-term':
+    case 'lineare-funktionen-graph':
+      question = `${problem.type.endsWith('-term') ? 'Funktionsterm bestimmen' : 'Graph zeichnen'}: ${text(problem.correct)}`;
+      break;
     case 'binomische':
       question = `${text(problem.expression)} = ${text(problem.correct)}`;
       break;
@@ -88,7 +97,7 @@ function formatProblem(problem, includeUserAnswer = true) {
   }
 
   if (!includeUserAnswer) return question;
-  const userAnswer = problem.user === '(Gleichung falsch)' ? 'Gleichung falsch' : text(problem.user, '-');
+  const userAnswer = problem.type === RATIONAL_CATEGORY ? text(formatRationalAnswer(problem.user)) : problem.type?.startsWith('lineare-funktionen-') ? text(formatLinearAnswer(problem.user, problem.type)) : problem.user === '(Gleichung falsch)' ? 'Gleichung falsch' : text(problem.user, '-');
   const answerUnit = problem.answerUnit || problem.unit;
   return `${question}\nAntwort: ${userAnswer}${answerUnit ? ` ${text(answerUnit)}` : ''}`;
 }

@@ -4,6 +4,8 @@ import FormattedFractionText from './components/FormattedFractionText'
 import FormattedRootText from './components/FormattedRootText'
 
 const CATEGORY_INTROS = {
+  'gebrochen-rationale-funktionen': ['Aufgabenarten', 'Wähle Funktionsterme, Graphen oder beide Aufgabenarten.'],
+  'lineare-funktionen': ['Aufgabenarten', 'Wähle Funktionsterme, Graphen oder beide Aufgabenarten.'],
   hauptnenner: ['Verfahren', 'Wähle, wie du den Hauptnenner bestimmen möchtest.'],
   wurzeln: ['Aufgabenarten', 'Kombiniere teilweises Radizieren, Wurzelgesetze, Quadrate, Wurzelterme und Variablen mit Beträgen.'],
   einmaleins: ['Zahlenraum', 'Wähle, ob Quadratzahlen über das klassische Einmaleins hinaus vorkommen sollen.'],
@@ -18,6 +20,10 @@ const CATEGORY_INTROS = {
 
 function optionDescription(key) {
   const descriptions = {
+    rationalDetermineTerm: 'Den Funktionsterm am Hyperbelgraphen ablesen',
+    rationalDrawGraph: 'Asymptoten verschieben und mindestens vier Punkte pro Seite einzeichnen',
+    linearDetermineTerm: 'Den Funktionsterm am Graphen ablesen',
+    linearDrawGraph: 'Die Gerade zu einem Funktionsterm zeichnen',
     wurzelnTeilweise: 'z. B. √72 = 6√2',
     wurzelnTerme: 'Gleichartige Wurzeln zusammenfassen, auch nach teilweisem Radizieren',
     includeSquares11_20: 'Quadrate von 11 bis 20', includeSquares21_25: 'Quadrate von 21 bis 25',

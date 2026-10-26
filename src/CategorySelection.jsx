@@ -8,6 +8,7 @@ export default function CategorySelection({ onSelect }) {
     const seenGroups = {};
 
     Object.entries(CATEGORIES).forEach(([key, config]) => {
+      if (config.hidden) return;
       const grade = config.grade || 'Weitere Kategorien';
       if (!mergedByGrade[grade]) mergedByGrade[grade] = [];
 

@@ -3,6 +3,8 @@ import Hauptnenner from './Hauptnenner'
 import Einmaleins from './Einmaleins'
 import Negative from './Negative'
 import Binomische from './Binomische'
+import LineareFunktionen from './LineareFunktionen'
+import GebrochenRationaleFunktionen from './GebrochenRationaleFunktionen'
 import Wurzeln from './Wurzeln'
 import WurzelnSolution from './components/WurzelnSolution'
 import Primfaktorisierung from './Primfaktorisierung'
@@ -26,6 +28,9 @@ function ReviewedProblem({ answer, solution }) {
     case 'multiplication': return <Einmaleins {...props} a={answer.a} b={answer.b} />
     case 'negative': return <Negative {...props} a={answer.a} b={answer.b} operator={answer.operator} explicitPlus={answer.explicitPlus} />
     case 'wurzeln': return <><Wurzeln {...props} problem={answer} />{solution && !answer.isCorrect && <WurzelnSolution problem={answer} />}</>
+    case 'gebrochen-rationale-funktionen': return <GebrochenRationaleFunktionen problem={answer} value={answer.user ?? ''} readOnly showSolution={solution} />
+    case 'lineare-funktionen-term':
+    case 'lineare-funktionen-graph': return <LineareFunktionen problem={answer} value={answer.user ?? ''} readOnly showSolution={solution} />
     case 'binomische': return <Binomische {...props} expression={answer.expression} />
     case 'primfaktorisierung': return <Primfaktorisierung {...props} number={answer.number} />
     case 'gemischte-zahlen': return <GemischteZahlen {...props} problem={answer} />

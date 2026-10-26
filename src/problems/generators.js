@@ -1,3 +1,5 @@
+import { generateRationalProblems, RATIONAL_CATEGORY } from './rationalFunctions.js';
+import { generateLinearProblems, LINEAR_CATEGORY, LINEAR_TERM, LINEAR_GRAPH } from './linearFunctions.js';
 import { generateWurzelnProblems } from './wurzeln.js';
 import { createDecimalDivisionProblem, DECIMAL_DIVISORS } from './decimalDivision.js';
 import { reduceDecimalFraction } from './decimalFractions.js';
@@ -2068,6 +2070,8 @@ export function generateAnteileBruchteileProblems(count, settings = {}) {
 }
 
 export function generateProblems(count, category, settings = {}) {
+  if (category === RATIONAL_CATEGORY) return generateRationalProblems(count, settings);
+  if ([LINEAR_CATEGORY, LINEAR_TERM, LINEAR_GRAPH].includes(category)) return generateLinearProblems(count, category, settings);
   if (category === 'wurzeln') return generateWurzelnProblems(count, settings);
   if (category === 'einmaleins') return generateEinmaleinsProblems(count, settings);
   if (category === 'schriftlich') return generateSchriftlichProblems(count, settings);

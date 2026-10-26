@@ -2495,9 +2495,58 @@ button.problem-entry:focus-visible, .review-list [role="button"]:focus-visible {
 .activity-timing-info>span:first-child{display:flex;gap:.5rem}
 .assignment-rating-allowance{color:#526880;font-size:.72rem;font-weight:400;line-height:1.45}
 
+.linear-exercise{display:flex;flex-direction:column;align-items:center;gap:.65rem;width:100%;min-width:0}
+.linear-exercise h3,.linear-exercise p{margin:0;text-align:center}
+.linear-exercise h3{font-size:1.2rem}.linear-formula{font-size:1.5rem;font-weight:650;white-space:nowrap}
+.linear-instruction{max-width:560px;line-height:1.4}
+.linear-grid{display:block;width:min(100%,500px);height:auto;flex-shrink:0;font-family:inherit}
+.linear-grid--interactive{cursor:crosshair;touch-action:manipulation}
+.linear-grid-minor{stroke:#dce5ef;stroke-width:1}.linear-grid-major{stroke:#bbcbdc;stroke-width:1}
+.linear-axes{fill:none;stroke:#334155;stroke-width:1.6}.linear-axis-labels{fill:#334155;font-size:13px;paint-order:stroke;stroke:white;stroke-width:3px;stroke-linejoin:round}
+.linear-function{stroke:var(--accent);stroke-width:3}.linear-solution{stroke:#238451;stroke-width:3;stroke-dasharray:8 4}.linear-wrong{stroke:#c2413b;stroke-width:3}
+.linear-triangle{fill:#e5a21718;stroke:#ad6a00;stroke-width:2;stroke-dasharray:6 3}.linear-triangle-point{fill:#ad6a00;stroke:white;stroke-width:2}.linear-point{fill:var(--accent);stroke:white;stroke-width:2}
+.answer-review-question .linear-grid{max-width:420px}
+.linear-term-entry{display:flex;align-items:center;gap:.6rem;width:min(100%,420px);min-width:0}.linear-term-entry .math-input{box-sizing:border-box;flex:1;width:100%;min-width:0;text-align:left;font-size:1.5rem}
+
+.linear-intro,.linear-diagram,.linear-answer{display:contents}
+@media(min-width:1100px){
+  .linear-exercise:not(.linear-exercise--review){display:grid;grid-template-columns:minmax(0,500px) minmax(280px,420px);grid-template-rows:auto 1fr;gap:1.5rem 2.5rem;max-width:960px;margin:0 auto;align-items:start}
+  .linear-exercise:not(.linear-exercise--review) .linear-diagram{display:flex;flex-direction:column;align-items:center;gap:.75rem;grid-column:1;grid-row:1 / span 2;min-width:0}
+  .linear-exercise:not(.linear-exercise--review) .linear-intro{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;grid-column:2;grid-row:1;padding-top:2rem;min-width:0}
+  .linear-exercise:not(.linear-exercise--review) .linear-intro h3,.linear-exercise:not(.linear-exercise--review) .linear-intro p{text-align:left}
+  .linear-exercise:not(.linear-exercise--review) .linear-answer{display:flex;flex-direction:column;align-items:flex-start;gap:1rem;grid-column:2;grid-row:2;min-width:0}
+  .linear-exercise:not(.linear-exercise--review) .linear-term-entry{width:100%}
+  .linear-exercise:not(.linear-exercise--review) .linear-answer .inline-feedback{max-width:100%;box-sizing:border-box}
+}
+
+.linear-axis-ticks{stroke:#334155;stroke-width:1.4}
+
+.linear-axis-arrow{fill:#334155;stroke:none}
+
 .fraction-expression{white-space:pre-wrap;line-height:1.4}
 .fraction-expression__fraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .1em;font-size:.9em;line-height:1.15;min-width:1.1em}
 .fraction-expression__numerator{border-bottom:1.5px solid currentColor;padding:0 .12em .08em}
 .fraction-expression__denominator{padding:.08em .12em 0}
 .fraction-expression__anchor{display:inline-block;width:0;height:1em}
+.linear-formula:has(.fraction-expression){white-space:normal}
+
 .fraction-expression__operator{padding-inline:.22em}
+
+.rational-asymptotes{stroke:#8796a8;stroke-width:1.4;stroke-dasharray:5 5}
+
+.rational-asymptote-backdrop{fill:none;stroke:white;stroke-width:3.8;pointer-events:none}
+.rational-drawing-asymptotes{stroke:#166534;stroke-width:1.8;stroke-dasharray:7 5;pointer-events:none}
+.rational-point-preview{opacity:.45;pointer-events:none}
+.rational-asymptotes.rational-drawing-solution{stroke:#238451;stroke-width:1.8}
+.rational-asymptotes.rational-drawing-wrong{stroke:#c2413b;stroke-width:1.8}
+.linear-point.rational-drawing-solution{fill:#238451}.linear-point.rational-drawing-wrong{fill:#c2413b}
+.rational-drawing-progress{font-weight:650;color:#526170}
+
+.rational-grid--asymptotes{touch-action:none}
+.rational-asymptote-drag[data-axis="vertical"]{cursor:ew-resize}.rational-asymptote-drag[data-axis="horizontal"]{cursor:ns-resize}
+.rational-asymptote-handle{touch-action:none}.rational-asymptote-handle circle{fill:white;stroke:#166534;stroke-width:1.6}
+.rational-asymptote-handle path{fill:none;stroke:#166534;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.rational-asymptote-drag--active .rational-asymptote-handle circle{fill:#dbeeff}
+
+.rational-asymptotes .rational-drawing-wrong{stroke:#c2413b}
+.rational-asymptote-drag--wrong .rational-asymptote-handle circle,.rational-asymptote-drag--wrong .rational-asymptote-handle path{stroke:#c2413b}

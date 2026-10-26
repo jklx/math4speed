@@ -1,5 +1,8 @@
+import { RATIONAL_CATEGORY, RATIONAL_DRAW, formatRationalAnswer } from './problems/rationalFunctions'
+import { isLinearProblem, formatLinearAnswer } from './problems/linearFunctions'
 import NegativeExpression from './components/NegativeExpression'
 import React from 'react'
+import FractionExpression from './components/FractionExpression'
 import { getOperator } from './utils/getOperator'
 import { formatFactors } from './utils/formatFactors'
 import { formatDecimal } from './utils/formatNumber'
@@ -59,6 +62,8 @@ export default function ReviewList({ answers, isCorrect, onSelectSchriftlich, on
           return <span style={{ color: 'var(--ok)', marginLeft: '10px', fontWeight: 'bold' }}>{correctValue}</span>
         }
 
+        if (q.type === RATIONAL_CATEGORY) return <li key={q.id} {...selectionProps}>{q.variant === RATIONAL_DRAW ? <>Graph zeichnen: <FractionExpression value={q.correct} /> · </> : 'Funktionsterm bestimmen: '}<FractionExpression value={formatRationalAnswer(q.user)} />{renderCorrection(<FractionExpression value={q.correct} />)}</li>
+        if (isLinearProblem(q)) return <li key={q.id} {...selectionProps}>{q.type.endsWith('-term') ? 'Funktionsterm bestimmen' : <FractionExpression value={q.correct} />}: <FractionExpression value={formatLinearAnswer(q.user, q.type)} />{renderCorrection(<FractionExpression value={q.correct} />)}</li>
         if (q.type === 'hauptnenner') return <li key={q.id} {...selectionProps}>Hauptnenner von {[q.a, q.b, ...(q.c ? [q.c] : [])].join(' und ')}: {q.user || '—'}{renderCorrection(q.correct)}</li>
         if (q.type === 'anteile-bruchteile') {
           const answerUnit = q.answerUnit || q.unit
