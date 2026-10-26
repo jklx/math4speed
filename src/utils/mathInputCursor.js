@@ -1,18 +1,22 @@
 // Pick the closest visible insertion point, accounting for raised exponents.
-export function nearestMathCursor(points, x, y) {
+export function nearestMathCursorPlacement(points, x, y) {
   let best = null, distance = Infinity
   for (const point of points) {
     const dy = Math.max(point.top - y, 0, y - point.bottom)
     const score = (point.x - x) ** 2 + 4 * dy ** 2
     if (score < distance) {
       distance = score
-      best = point.index
+      best = point
     }
   }
-  return best ?? 0
+  return best ?? { index: 0 }
 }
 
-export function mathCursorFromPoint(container, x, y) {
+export function nearestMathCursor(points, x, y) {
+  return nearestMathCursorPlacement(points, x, y).index
+}
+
+export function mathCursorPlacementFromPoint(container, x, y) {
   const points = []
   for (const element of container.querySelectorAll('[data-caret-start]')) {
     const start = Number(element.dataset.caretStart)
@@ -30,8 +34,12 @@ export function mathCursorFromPoint(container, x, y) {
         const rect = range.getBoundingClientRect()
         if (rect.width) caretX = offset === text.length ? rect.right : rect.left
       }
-      points.push({ index: start + offset, x: caretX, top: bounds.top, bottom: bounds.bottom })
+      points.push({ index: start + offset, outside: element.dataset.caretAffinity === 'outside', x: caretX, top: bounds.top, bottom: bounds.bottom })
     }
   }
-  return nearestMathCursor(points, x, y)
+  return nearestMathCursorPlacement(points, x, y)
+}
+
+export function mathCursorFromPoint(container, x, y) {
+  return mathCursorPlacementFromPoint(container, x, y).index
 }

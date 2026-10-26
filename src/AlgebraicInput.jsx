@@ -1,12 +1,15 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { moveRootCursor, deleteRootAtCursor } from './utils/rootInput'
-import { mathCursorFromPoint } from './utils/mathInputCursor'
+import { mathCursorPlacementFromPoint } from './utils/mathInputCursor'
+import { fractionEndsAt, moveFractionCursor, deleteFractionAtCursor, insertFractionAtCursor, normalizeFractionCursor } from './utils/fractionInput'
+import FractionExpression from './components/FractionExpression'
 
-export default function AlgebraicInput({ value, onChange, onEnter, autoFocus, placeholder, className, style, readOnly, crossedOut, renderValue, enableRoots = false }) {
+export default function AlgebraicInput({ value, onChange, onEnter, autoFocus, placeholder, className, style, readOnly, crossedOut, renderValue, ariaLabel, enableRoots = false, enableFractions = false, autoExitFraction = false }) {
   const inputRef = useRef(null)
   const [cursorPos, setCursorPos] = useState(String(value).length)
   const showError = crossedOut && String(value).trim().length > 0
   const [isFocused, setIsFocused] = useState(false)
+  const [fractionOutside, setFractionOutside] = useState(false)
   const cursorPosRef = useRef(cursorPos)
   cursorPosRef.current = cursorPos
   // Stores the character for a pending dead key (e.g. '^' on German keyboard)
@@ -47,8 +50,12 @@ export default function AlgebraicInput({ value, onChange, onEnter, autoFocus, pl
       setCursorPos(start + 2)
       return
     }
-    onChange(value.slice(0, cp) + mapped + value.slice(cp))
-    setCursorPos(cp + mapped.length)
+    const edit = enableFractions ? insertFractionAtCursor(value, cp, mapped, fractionOutside)
+      : { value: value.slice(0, cp) + mapped + value.slice(cp), cursor: cp + mapped.length }
+    const outside = enableFractions && autoExitFraction && fractionEndsAt(edit.value, edit.cursor)
+    onChange(edit.value)
+    setCursorPos(enableFractions ? normalizeFractionCursor(edit.value, edit.cursor, outside) : edit.cursor)
+    setFractionOutside(outside)
   }
 
   const handleKeyDown = (e) => {
@@ -90,6 +97,12 @@ export default function AlgebraicInput({ value, onChange, onEnter, autoFocus, pl
     }
 
     if (e.key === 'Enter') { onEnter?.(); e.preventDefault(); return }
+    if (enableFractions && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      const next = moveFractionCursor(value, cursorPos, fractionOutside, e.key === 'ArrowLeft' ? -1 : 1)
+      setCursorPos(next.index)
+      setFractionOutside(next.outside)
+      e.preventDefault(); return
+    }
     if (e.key === 'ArrowLeft') {
       setCursorPos(p => enableRoots ? moveRootCursor(value, p, -1) : Math.max(0, p - 1))
       e.preventDefault(); return
@@ -100,6 +113,7 @@ export default function AlgebraicInput({ value, onChange, onEnter, autoFocus, pl
     }
     if (e.key === 'Home' || e.key === 'End') {
       setCursorPos(e.key === 'Home' ? 0 : value.length)
+      setFractionOutside(e.key === 'End')
       e.preventDefault(); return
     }
     if (enableRoots && (e.key === 'Backspace' || e.key === 'Delete')) {
@@ -110,7 +124,17 @@ export default function AlgebraicInput({ value, onChange, onEnter, autoFocus, pl
         e.preventDefault(); return
       }
     }
+    if (enableFractions && (e.key === 'Backspace' || e.key === 'Delete')) {
+      const edit = deleteFractionAtCursor(value, cursorPos, e.key)
+      if (edit) {
+        onChange(edit.value)
+        setCursorPos(edit.cursor)
+        setFractionOutside(false)
+        e.preventDefault(); return
+      }
+    }
     if (e.key === 'Backspace') {
+      setFractionOutside(false)
       if (cursorPos > 0) {
         onChange(value.slice(0, cursorPos - 1) + value.slice(cursorPos))
         setCursorPos(cursorPos - 1)
@@ -118,6 +142,7 @@ export default function AlgebraicInput({ value, onChange, onEnter, autoFocus, pl
       e.preventDefault(); return
     }
     if (e.key === 'Delete') {
+      setFractionOutside(false)
       if (cursorPos < value.length) {
         onChange(value.slice(0, cursorPos) + value.slice(cursorPos + 1))
       }
@@ -322,13 +347,18 @@ export default function AlgebraicInput({ value, onChange, onEnter, autoFocus, pl
   return (
     <div 
       ref={inputRef}
+      role={ariaLabel ? 'textbox' : undefined}
+      aria-label={ariaLabel}
+      aria-readonly={ariaLabel ? readOnly : undefined}
       tabIndex={readOnly ? -1 : 0}
       className={`algebraic-input-container ${enableRoots ? 'algebraic-input-container--roots' : ''} ${className || ''}`}
       onMouseDown={readOnly ? undefined : (e => {
         if (e.button !== 0) return
         e.preventDefault()
         const display = inputRef.current.querySelector('.algebraic-display')
-        const position = mathCursorFromPoint(display, e.clientX, e.clientY)
+        const placement = mathCursorPlacementFromPoint(display, e.clientX, e.clientY)
+        const position = enableFractions ? normalizeFractionCursor(value, placement.index, placement.outside) : placement.index
+        setFractionOutside(Boolean(placement.outside))
         cursorPosRef.current = position
         setCursorPos(position)
         deadCharRef.current = null
@@ -351,10 +381,11 @@ export default function AlgebraicInput({ value, onChange, onEnter, autoFocus, pl
     >
       {/* Visual MathML Rendering */}
       <div className="algebraic-display" style={{ pointerEvents: 'none', display: 'flex', alignItems: 'center', height: '100%', minHeight: '2.5rem', color: showError ? 'var(--bad)' : undefined }}>
-        {renderValue ? (
+        {renderValue || enableFractions ? (
           String(value).length === 0 && !isFocused && placeholder
             ? <span style={{ color: '#ccc', fontSize: '1rem' }}>{placeholder}</span>
-            : renderValue(value, cursorPos, isFocused && !readOnly)
+            : renderValue ? renderValue(value, cursorPos, isFocused && !readOnly)
+              : <FractionExpression value={value} cursorIndex={cursorPos} showCursor={isFocused && !readOnly} cursorOutside={fractionOutside} />
         ) : <math display="inline">
           <mrow>
             {String(value).length === 0 && !isFocused && placeholder ? (

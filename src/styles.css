@@ -2494,3 +2494,10 @@ button.problem-entry:focus-visible, .review-list [role="button"]:focus-visible {
 .activity-timing-info strong{color:#274b70;font-weight:650}
 .activity-timing-info>span:first-child{display:flex;gap:.5rem}
 .assignment-rating-allowance{color:#526880;font-size:.72rem;font-weight:400;line-height:1.45}
+
+.fraction-expression{white-space:pre-wrap;line-height:1.4}
+.fraction-expression__fraction{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .1em;font-size:.9em;line-height:1.15;min-width:1.1em}
+.fraction-expression__numerator{border-bottom:1.5px solid currentColor;padding:0 .12em .08em}
+.fraction-expression__denominator{padding:.08em .12em 0}
+.fraction-expression__anchor{display:inline-block;width:0;height:1em}
+.fraction-expression__operator{padding-inline:.22em}
