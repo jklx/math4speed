@@ -135,6 +135,13 @@ export default function ReviewList({ answers, isCorrect, onSelectSchriftlich, on
             </li>
           )
         }
+        if (q.type === 'dezimalrechnen') {
+          const correct = formatGermanDecimalString(String(q.correct))
+          const answer = isCorrect ? correct : (q.user === '' || q.user == null ? '—' : formatGermanDecimalString(String(q.user)))
+          return <li key={q.id} {...selectionProps} onClick={handleClick}>
+            {q.expression} = {answer}{renderCorrection(correct)}
+          </li>
+        }
         const op = getOperator(q)
         const displayOperator = op === '-' ? '−' : op
         // For schriftlich, normalize padded zero strings to a compact number

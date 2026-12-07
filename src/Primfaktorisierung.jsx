@@ -11,7 +11,7 @@ import { InlineSubmitButton, TickMark } from './components/AnswerControls'
  * - onChange: (value: string) => void
  * - onEnter?: () => void
  */
-export default function Primfaktorisierung({ number, value = '', onChange, onEnter, showTick = false, crossedOut = false, mistakeFeedback = null, readOnly = false, instruction = 'Zerlege die Zahl in ihre Primfaktoren!', expressionLabel, autoFocus = true, onFocus }) {
+export default function Primfaktorisierung({ number, value = '', onChange, onEnter, showTick = false, showSubmitButton = true, crossedOut = false, mistakeFeedback = null, readOnly = false, instruction = 'Zerlege die Zahl in ihre Primfaktoren!', expressionLabel, autoFocus = true, onFocus, children }) {
   const inputRef = useRef(null)
   const [draft, setDraft] = useState('')
 
@@ -199,9 +199,10 @@ export default function Primfaktorisierung({ number, value = '', onChange, onEnt
           >
             {draft}
           </div>
-          <TickMark visible={showTick} />
+          {(showSubmitButton || showTick) && <TickMark visible={showTick} />}
         </div>
-        {!readOnly && !mistakeFeedback && <InlineSubmitButton onClick={() => onEnter?.(commitDraft() ?? tokens.join(' '))} />}
+        {showSubmitButton && !readOnly && !mistakeFeedback && <InlineSubmitButton onClick={() => onEnter?.(commitDraft() ?? tokens.join(' '))} />}
+        {children}
       </div>
       {mistakeFeedback?.correctAnswerDisplay && (
         <div className="inline-feedback">

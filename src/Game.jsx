@@ -176,6 +176,7 @@ import { formatTrainingErrorPoints, getTrainingErrorWeight, isSchriftlichCorrect
 import Schriftlich from './Schriftlich'
 import SchriftlicheDivision from './SchriftlicheDivision'
 import DecimalDivision from './DecimalDivision'
+import DecimalCalculation from './DecimalCalculation'
 import { validateDecimalDivision } from './problems/decimalDivision'
 import Einmaleins from './Einmaleins'
 import Primfaktorisierung from './Primfaktorisierung'
@@ -679,6 +680,7 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
     }
     if (prob.type === 'gemischte-zahlen') return prob.correct
     if (prob.type === 'dezimalbrueche') return prob.correct
+    if (prob.type === 'dezimalrechnen') return formatDecimal(prob.correct, { maximumFractionDigits: 2 })
     if (prob.type === 'anteile-bruchteile') return formatAnteileBruchteileAnswer(prob)
     return String(prob.correct)
   }
@@ -863,6 +865,11 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
         parsed = candidateValue
         isCorrect = Number.isFinite(decimal) && Math.abs(decimal - prob.numerator / prob.denominator) < 0.000001
       }
+    } else if (prob.type === 'dezimalrechnen') {
+      const candidate = String(overrideValue ?? inputValue ?? '').trim().replace(',', '.')
+      parsed = candidate
+      const answer = Number(candidate)
+      isCorrect = candidate !== '' && Number.isFinite(answer) && Math.abs(answer - prob.correct) < 0.000001
     } else if (prob.type === 'anteile-bruchteile') {
       const candidateValue = String(overrideValue ?? inputValue ?? '').trim()
       if (prob.variant === 'anteil') {
@@ -1446,6 +1453,16 @@ export default function Game({ isSinglePlayer, examContext = null, onExamFinishe
                     onEnter={submitAnswer}
                     showTick={flashResult === 'correct'}
                     crossedOut={Boolean(mistakeState)}
+                    mistakeFeedback={mistakeState}
+                  />
+                ) : problems[current].type === 'dezimalrechnen' ? (
+                  <DecimalCalculation
+                    key={problems[current].id}
+                    problem={problems[current]}
+                    value={inputValue}
+                    onChange={setInputValue}
+                    onEnter={submitAnswer}
+                    showTick={flashResult === 'correct'}
                     mistakeFeedback={mistakeState}
                   />
                 ) : problems[current].type === 'anteile-bruchteile' ? (

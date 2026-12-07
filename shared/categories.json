@@ -243,6 +243,22 @@
       "default": [18, 45]
     }
   },
+  "dezimalrechnen": {
+    "label": "Rechnen mit Dezimalbrüchen",
+    "grade": "6. Klasse",
+    "problemCount": 20,
+    "durationMinutes": 5,
+    "maxTrainingErrors": 4,
+    "settings": [
+      { "key": "decimalCalcAdd", "label": "Addition (+)", "defaultValue": true },
+      { "key": "decimalCalcSubtract", "label": "Subtraktion (−)", "defaultValue": true },
+      { "key": "decimalCalcMultiply", "label": "Multiplikation (·)", "defaultValue": true },
+      { "key": "decimalCalcDivide", "label": "Division (÷)", "defaultValue": true }
+    ],
+    "performanceScore": [10, 22],
+    "attemptRatingThresholds": [12, 16, 20, 24],
+    "performance": { "default": [12, 35] }
+  },
   "dezimaldivision": {
     "label": "Brüche schriftlich dividieren",
     "homepageLabel": "Schriftlich",

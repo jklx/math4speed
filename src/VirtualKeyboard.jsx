@@ -79,6 +79,7 @@ KEY_LAYOUTS.wurzeln = { cols: 4, keys: ['7', '8', '9', 'âŒ«', '4', '5', '6', 'âˆ
 KEY_LAYOUTS.hauptnenner = KEY_LAYOUTS.primfaktorisierung
 KEY_LAYOUTS.schriftlich = KEY_LAYOUTS.multiplication
 KEY_LAYOUTS['anteile-bruchteile'] = KEY_LAYOUTS['gemischte-zahlen']
+KEY_LAYOUTS.dezimalrechnen = KEY_LAYOUTS.dezimalbrueche
 
 function getBinomischeLayout(variable) {
   const v = variable || 'x'

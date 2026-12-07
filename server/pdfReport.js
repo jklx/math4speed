@@ -47,6 +47,9 @@ const operationSymbol = (operation) => ({ add: '+', subtract: '-', multiply: '*'
 function formatProblem(problem, includeUserAnswer = true) {
   let question;
   switch (problem.type) {
+    case 'dezimalrechnen':
+      question = `${text(problem.expression)} = ${formatNumber(problem.correct)}`;
+      break;
     case 'dezimalbrueche':
       question = `${problem.direction === 'decimal-to-fraction' ? text(problem.decimalDisplay) : `${problem.numerator}/${problem.denominator}`} ${problem.roundingPlaces ? '≈' : '='} ${text(problem.correct)}`;
       if (problem.roundingPlaces) question += ` (auf ${problem.roundingPlaces === 2 ? 'Hundertstel' : 'Tausendstel'} gerundet)`;

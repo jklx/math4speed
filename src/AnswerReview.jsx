@@ -10,6 +10,7 @@ import WurzelnSolution from './components/WurzelnSolution'
 import Primfaktorisierung from './Primfaktorisierung'
 import GemischteZahlen from './GemischteZahlen'
 import Dezimalbrueche from './Dezimalbrueche'
+import DecimalCalculation from './DecimalCalculation'
 import DecimalDivision from './DecimalDivision'
 import ProzentGleichung from './ProzentGleichung'
 import Schriftlich from './Schriftlich'
@@ -37,6 +38,7 @@ function ReviewedProblem({ answer, solution }) {
     case 'dezimalbrueche': return answer.variant === 'written-division'
       ? <DecimalDivision {...props} problem={answer} initialState={answer.schriftlichSnapshot} showCorrect={solution} />
       : <Dezimalbrueche {...props} problem={answer} />
+    case 'dezimalrechnen': return <DecimalCalculation {...props} problem={answer} />
     case 'anteile-bruchteile': return <AnteileBruchteile {...props} problem={answer} />
     case 'prozent-gleichung': return <>
       <ProzentGleichung problem={answer} readOnly reviewValue={value} reviewEquation={solution ? answer.exampleEquation : answer.equationSnapshot?.equationValue} />

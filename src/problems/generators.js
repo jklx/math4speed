@@ -1,3 +1,5 @@
+import { generateDecimalCalculationProblems } from './decimalCalculation.js';
+export { generateDecimalCalculationProblems } from './decimalCalculation.js';
 import { generateRationalProblems, RATIONAL_CATEGORY } from './rationalFunctions.js';
 import { generateLinearProblems, LINEAR_CATEGORY, LINEAR_TERM, LINEAR_GRAPH } from './linearFunctions.js';
 import { generateWurzelnProblems } from './wurzeln.js';
@@ -2086,6 +2088,7 @@ export function generateProblems(count, category, settings = {}) {
   if (category === 'gemischte-zahlen') return generateGemischteZahlenProblems(count, settings);
   if (category === 'dezimaldivision') return generateDecimalDivisionProblems(Math.min(1, count));
   if (category === 'dezimalbrueche') return generateDezimalbruecheProblems(count, settings);
+  if (category === 'dezimalrechnen') return generateDecimalCalculationProblems(count, settings);
   if (category === 'binomische') return generateBinomischeProblems(count, settings);
   if (category === 'prozent-gleichung') return generateProzentGleichungProblems(count, settings);
   return [];

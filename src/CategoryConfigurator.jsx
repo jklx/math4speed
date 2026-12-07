@@ -13,6 +13,7 @@ const CATEGORY_INTROS = {
   negative: ['Rechenarten', 'Kombiniere die Rechenarten, die geübt oder geprüft werden sollen.'],
   'gemischte-zahlen': ['Umwandlungsrichtung', 'Lege fest, in welche Richtung die Zahlen umgewandelt werden.'],
   dezimalbrueche: ['Aufgabenarten', 'Stelle aus den verfügbaren Brucharten einen passenden Mix zusammen.'],
+  dezimalrechnen: ['Rechenarten', 'Wähle aus, welche Rechnungen mit Dezimalbrüchen vorkommen.'],
   'anteile-bruchteile': ['Aufgabentypen', 'Wähle aus, ob der Bruchteil, der Anteil oder das Ganze gesucht ist.'],
   binomische: ['Schwierigkeitsstufe', 'Wähle Ganzzahlen, Dezimalzahlen oder beides.'],
   'prozent-gleichung': ['Aufgabentypen', 'Lege fest, welche Prozentgleichungen vorkommen.'],
@@ -31,6 +32,7 @@ function optionDescription(key) {
     negativeAdd: 'Plus und Minus mit negativen Zahlen', negativeSubtract: 'Differenzen mit negativen Zahlen', negativeMultiply: 'Produkte mit Vorzeichen', negativeDivide: 'Divisionen mit Vorzeichen',
     mixedToImproper: 'z. B. 2 ⅓ → 7/3', improperToMixed: 'z. B. 7/3 → 2 ⅓',
     decimalPowerOfTen: '10, 100 und 1 000', decimalCommonFractions: '½, ¼, ⅕ und ⅛', decimalPeriodic: '⅓, ⅙ und ⅑', decimalExpandableFractions: 'Im Kopf erweitern',
+    decimalCalcAdd: 'Dezimalzahlen addieren', decimalCalcSubtract: 'Dezimalzahlen subtrahieren', decimalCalcMultiply: 'Dezimalzahlen multiplizieren', decimalCalcDivide: 'Dezimalzahlen dividieren',
     anteileBruchteil: 'z. B. 3/5 von 10 km', anteileAnteil: 'z. B. Welcher Anteil von 15 km sind 6 km?', anteileGanzes: 'z. B. 2/7 von welcher Strecke sind 12 km?',
     binomische_simple: 'Ganzzahlen', binomische_hard: 'Dezimalzahlen', prozentEinfach: 'Grundwert, Prozentwert, Prozentsatz', prozentVeraenderung: 'Zu- und Abnahmen'
   }
